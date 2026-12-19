@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>RE:WORN — Curated Online Thrift Store</title>
   <meta name="description" content="Good clothes deserve another story. Curated vintage, streetwear, denim, and luxury archival finds in one interactive storefront." />
   <meta property="og:title" content="RE:WORN — Curated Online Thrift Store" />
@@ -159,11 +159,12 @@
       top: 0;
       left: 0;
       right: 0;
-      height: var(--header-h);
+      min-height: var(--header-h);
       z-index: 60;
       display: flex;
       align-items: center;
-      padding-inline: clamp(1.25rem, 3.5vw, 3rem);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-inline: clamp(1rem, 3.5vw, 3rem);
       background: var(--glass-bg);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -392,11 +393,12 @@
     .hero {
       position: relative;
       min-height: 100svh;
-      padding-top: calc(var(--header-h) + 1.5rem);
+      padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 1.5rem);
       padding-bottom: 2.5rem;
       display: flex;
       align-items: center;
-      overflow: hidden;
+      overflow-x: clip;
+      overflow-y: hidden;
       isolation: isolate;
     }
 
@@ -445,7 +447,7 @@
       margin-inline: auto;
       padding-inline: clamp(1.25rem, 3.5vw, 3rem);
       display: grid;
-      grid-template-columns: minmax(250px, 0.92fr) minmax(300px, 1.18fr) minmax(240px, 0.82fr);
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr) minmax(0, 0.82fr);
       align-items: center;
       gap: clamp(1.5rem, 3vw, 3.25rem);
     }
@@ -456,6 +458,7 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 1.15rem;
+      min-width: 0;
     }
 
     .eyebrow {
@@ -576,6 +579,7 @@
       justify-content: center;
       perspective: 1200px;
       min-height: 520px;
+      min-width: 0;
     }
 
     .stage-orbit {
@@ -824,6 +828,7 @@
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      min-width: 0;
     }
 
     .carousel-label {
@@ -2226,7 +2231,7 @@
 
     @media (max-width: 1120px) {
       .hero-grid {
-        grid-template-columns: 1fr 1.05fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
         grid-template-rows: auto auto;
       }
 
@@ -2242,6 +2247,7 @@
 
       .collection-card {
         transform: none !important;
+        min-width: 0;
       }
 
       .featured-grid {
@@ -2261,6 +2267,10 @@
       body {
         /* Avoid fixed-bg repaint jank on mobile Safari & Android browsers */
         background-attachment: scroll;
+      }
+
+      .collection-carousel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .desktop-nav {
@@ -2338,28 +2348,32 @@
         --header-h: 60px;
       }
 
+      .site-header {
+        padding-inline: 0.85rem;
+      }
+
       .logo {
-        font-size: 1.08rem;
-        gap: 0.42rem;
+        font-size: 1.05rem;
+        gap: 0.4rem;
       }
 
       .logo-mark {
         width: 26px;
         height: 26px;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
       }
 
       .header-inner {
-        gap: 0.5rem;
+        gap: 0.4rem;
       }
 
       .header-actions {
-        gap: 0.15rem;
+        gap: 0.12rem;
       }
 
       .icon-btn {
-        min-width: 36px;
-        height: 36px;
+        min-width: 34px;
+        height: 34px;
       }
 
       .bag-btn span.bag-label {
@@ -2367,43 +2381,91 @@
       }
 
       .bag-btn {
-        height: 36px;
-        padding-inline: 0.65rem;
-        gap: 0.35rem;
+        height: 34px;
+        padding-inline: 0.6rem;
+        gap: 0.3rem;
       }
 
       .hero {
-        min-height: auto;
-        padding-top: calc(var(--header-h) + 1.25rem);
-        padding-bottom: 2.75rem;
+        min-height: 100svh;
+        align-items: flex-start;
+        padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 0.9rem);
+        padding-bottom: 2.25rem;
+      }
+
+      .hero-bg-word-wrap {
+        align-items: start;
+        justify-items: center;
+        padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 0.55rem);
       }
 
       .hero-background-title {
-        font-size: clamp(2.85rem, 15.5vw, 5.2rem);
-        letter-spacing: 0.04em;
+        font-size: clamp(1.95rem, 11vw, 4.1rem);
+        letter-spacing: 0.03em;
+        line-height: 0.92;
+        max-width: 100%;
       }
 
       .hero-grid {
-        grid-template-columns: 1fr;
-        gap: 1.75rem;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.35rem;
+        padding-inline: 1rem;
       }
 
       .hero-center {
         order: 1;
         min-height: auto;
+        width: 100%;
+        max-width: 100%;
       }
 
       .stage-orbit {
-        width: min(84vw, 330px);
+        width: min(76vw, 310px, calc(46dvh * 0.75));
+        max-width: 100%;
+      }
+
+      .garment-shadow {
+        bottom: -16px;
+        height: 20px;
+      }
+
+      .stage-3d-badge {
+        left: 0.65rem;
+        bottom: 0.65rem;
+        padding: 0.28rem 0.56rem;
+        font-size: 0.62rem;
+      }
+
+      .hero-piece-caption {
+        margin-top: 1rem;
+        font-size: 0.78rem;
+        gap: 0.45rem;
       }
 
       .hero-3d-controls {
-        padding: 0.25rem;
+        margin-top: 0.6rem;
+        padding: 0.22rem;
+        gap: 0.16rem;
+        flex-wrap: nowrap;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .hero-3d-controls::-webkit-scrollbar {
+        display: none;
       }
 
       .stage-ctrl-btn {
-        height: 36px;
-        padding-inline: 0.68rem;
+        height: 34px;
+        padding-inline: 0.58rem;
+        font-size: 0.7rem;
+      }
+
+      .stage-angle-readout {
+        padding-inline: 0.36rem;
+        font-size: 0.68rem;
+        min-width: 32px;
       }
 
       .float-accessory {
@@ -2412,20 +2474,55 @@
 
       .hero-left {
         order: 2;
+        align-items: center;
+        text-align: center;
+        gap: 0.85rem;
+        width: 100%;
+      }
+
+      .eyebrow {
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
       }
 
       .hero-headline {
-        font-size: clamp(2.25rem, 10vw, 3rem);
+        font-size: clamp(2.05rem, 9.5vw, 2.85rem);
+      }
+
+      .hero-description {
+        font-size: 0.9rem;
+        max-width: 36ch;
+      }
+
+      .primary-btn {
+        min-height: 46px;
+        padding: 0.82rem 1.5rem;
+      }
+
+      .hero-note {
+        margin-top: 0.2rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        font-size: 0.75rem;
       }
 
       .hero-right {
         order: 3;
-        margin-top: 0;
+        margin-top: 0.3rem;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .carousel-label {
+        text-align: center;
       }
 
       .collection-carousel {
         display: flex;
         flex-direction: row;
+        width: 100%;
+        max-width: 100%;
+        gap: 0.65rem;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         padding-bottom: 0.35rem;
@@ -2438,8 +2535,30 @@
       }
 
       .collection-card {
-        flex: 0 0 210px;
+        flex: 0 0 min(70vw, 218px);
         scroll-snap-align: start;
+        grid-template-columns: 52px minmax(0, 1fr) auto;
+        gap: 0.65rem;
+        padding: 0.52rem;
+      }
+
+      .collection-thumb {
+        width: 52px;
+        height: 62px;
+      }
+
+      .collection-name {
+        font-size: 0.98rem;
+      }
+
+      .collection-count {
+        font-size: 0.72rem;
+      }
+
+      .collection-arrow {
+        width: 26px;
+        height: 26px;
+        font-size: 0.82rem;
       }
 
       .featured-grid,
@@ -2526,6 +2645,58 @@
       }
     }
 
+    @media (max-width: 400px) {
+      .site-header {
+        padding-inline: 0.65rem;
+      }
+
+      .logo {
+        font-size: 0.96rem;
+        letter-spacing: 0.04em;
+        gap: 0.32rem;
+      }
+
+      .logo-mark {
+        width: 24px;
+        height: 24px;
+        font-size: 0.74rem;
+      }
+
+      .icon-btn {
+        min-width: 32px;
+        height: 32px;
+      }
+
+      .bag-btn {
+        height: 32px;
+        padding-inline: 0.5rem;
+      }
+
+      .hero-background-title {
+        font-size: clamp(1.75rem, 10.6vw, 2.5rem);
+      }
+
+      .stage-orbit {
+        width: min(82vw, 275px, calc(44dvh * 0.75));
+      }
+
+      .stage-ctrl-btn {
+        padding-inline: 0.48rem;
+        font-size: 0.66rem;
+      }
+
+      .stage-angle-readout {
+        padding-inline: 0.28rem;
+        min-width: 28px;
+      }
+
+      .primary-btn {
+        width: 100%;
+        max-width: 280px;
+        justify-content: center;
+      }
+    }
+
     @media (max-width: 360px) {
       .product-grid,
       .featured-grid {
@@ -2533,7 +2704,54 @@
       }
 
       .stage-orbit {
-        width: 90vw;
+        width: min(86vw, 250px, calc(42dvh * 0.75));
+      }
+    }
+
+    @media (max-height: 560px) and (max-width: 960px) and (orientation: landscape) {
+      .hero {
+        min-height: 100dvh;
+        align-items: center;
+        padding-top: calc(var(--header-h) + env(safe-area-inset-top, 0px) + 0.5rem);
+        padding-bottom: 1.25rem;
+      }
+
+      .hero-bg-word-wrap {
+        align-items: center;
+        padding-top: 0;
+      }
+
+      .hero-background-title {
+        font-size: clamp(3rem, 13vw, 6.5rem);
+      }
+
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+        gap: 1.25rem;
+      }
+
+      .hero-left {
+        order: 1;
+        align-items: flex-start;
+        text-align: left;
+      }
+
+      .hero-center {
+        order: 2;
+        min-height: auto;
+      }
+
+      .hero-right {
+        order: 3;
+        grid-column: 1 / -1;
+      }
+
+      .stage-orbit {
+        width: min(34vw, calc(60dvh * 0.75));
+      }
+
+      .hero-note {
+        justify-content: flex-start;
       }
     }
 
