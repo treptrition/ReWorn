@@ -1,0 +1,6 @@
+{
+  "name": "RE:WORN — Curated Online Thrift Store",
+  "description": "Editorial single-file online thrift store featuring choreographed collection themes, 3D-parallax studio garment showcases, INR catalog filtering, wishlist, and local shopping bag.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

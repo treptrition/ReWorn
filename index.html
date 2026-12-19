@@ -1,0 +1,5262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RE:WORN — Curated Online Thrift Store</title>
+  <meta name="description" content="Good clothes deserve another story. Curated vintage, streetwear, denim, and luxury archival finds in one interactive storefront." />
+  <meta property="og:title" content="RE:WORN — Curated Online Thrift Store" />
+  <meta property="og:description" content="Good clothes deserve another story. Curated vintage, streetwear, denim, and luxury archival finds." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Preload primary hero garment for crisp first paint -->
+  <link rel="preload" as="image" href="/assets/aistudio/image.png_9c47530f_2693d229.png" />
+
+  <!-- Editorial & UI Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&family=Inter:wght@400;500;600&family=Manrope:wght@500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <!-- GSAP 3.12.2 + ScrollTrigger -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
+
+  <!-- Optional Google <model-viewer> support if GLB URLs are added to ASSETS config later -->
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & DYNAMIC COLLECTION PALETTES
+       ========================================================================== */
+    :root {
+      /* Dynamic theme tokens (default: Streetwear, morphed smoothly via GSAP) */
+      --bg-color: #1E2620;
+      --bg-inner: #2E3A32;
+      --bg-mid: #1F2822;
+      --bg-outer: #141A16;
+      --surface-color: #222C25;
+      --card-surface: #1B231D;
+      --primary-color: #A7B86A;
+      --secondary-color: #A5A58D;
+      --accent-color: #A7B86A;
+      --accent-ink: #161C17;
+      --text-color: #F2EFE7;
+      --muted-color: #ACB5A7;
+      --line-color: rgba(242, 239, 231, 0.14);
+      --glass-bg: rgba(22, 28, 23, 0.62);
+      --glass-bg-scrolled: rgba(22, 28, 23, 0.90);
+      --glass-border: rgba(242, 239, 231, 0.16);
+      --hero-word-color: rgba(232, 236, 220, 0.08);
+      --shadow-tint: rgba(0, 0, 0, 0.5);
+      --input-bg: rgba(255, 255, 255, 0.07);
+
+      /* Typography */
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-heading: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      --font-editorial: 'Cormorant Garamond', Georgia, serif;
+      --font-nav: 'Manrope', 'Inter', sans-serif;
+      --font-accent: 'DM Sans', 'Inter', sans-serif;
+
+      /* Layout & Radii */
+      --container-max: 1360px;
+      --header-h: 72px;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      font-family: var(--font-main);
+      color: var(--text-color);
+      background-color: var(--bg-mid);
+      background-image: radial-gradient(circle at 50% 18%, var(--bg-inner) 0%, var(--bg-mid) 52%, var(--bg-outer) 100%);
+      background-attachment: fixed;
+      line-height: 1.55;
+      overflow-x: clip;
+      transition: color 0.6s ease;
+    }
+
+    /* Subtle analog paper/film grain overlay */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    img, svg {
+      display: block;
+      max-width: 100%;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 3px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1.25rem, 3.5vw, 3rem);
+    }
+
+    /* ==========================================================================
+       2. FIXED GLASS NAVIGATION HEADER
+       ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--header-h);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      padding-inline: clamp(1.25rem, 3.5vw, 3rem);
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--glass-border);
+      transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .site-header.scrolled {
+      background: var(--glass-bg-scrolled);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+    }
+
+    .header-inner {
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .logo-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--text-color);
+      font-family: var(--font-heading);
+      font-style: italic;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      transition: border-color 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .logo:hover .logo-mark {
+      background: var(--text-color);
+      color: var(--bg-inner);
+    }
+
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1.1rem, 2.2vw, 2.1rem);
+      font-family: var(--font-nav);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .nav-link {
+      position: relative;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding-block: 0.35rem;
+      opacity: 0.78;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--accent-color);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.28s var(--ease-out-expo);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      opacity: 1;
+    }
+
+    .nav-link.active::after,
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: var(--text-color);
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--line-color);
+    }
+
+    .icon-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .action-badge {
+      position: absolute;
+      top: 4px;
+      right: 3px;
+      min-width: 17px;
+      height: 17px;
+      padding-inline: 4px;
+      border-radius: 999px;
+      background: var(--accent-color);
+      color: var(--accent-ink);
+      font-size: 0.65rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.22s var(--ease-out-expo), opacity 0.2s ease;
+    }
+
+    .action-badge.empty {
+      opacity: 0;
+      transform: scale(0.5);
+      pointer-events: none;
+    }
+
+    .bag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      height: 40px;
+      padding-inline: 1rem;
+      border-radius: 999px;
+      background: var(--text-color);
+      color: var(--bg-inner);
+      font-family: var(--font-nav);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .bag-btn:hover {
+      background: var(--accent-color);
+      color: var(--accent-ink);
+      transform: translateY(-1px);
+    }
+
+    .bag-count {
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      padding-inline: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    /* Mobile navigation drawer */
+    .mobile-nav-drawer {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      right: 0;
+      z-index: 55;
+      background: var(--card-surface);
+      border-bottom: 1px solid var(--line-color);
+      padding: 1.25rem clamp(1.25rem, 4vw, 2rem) 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      transform: translateY(-115%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s var(--ease-out-expo), opacity 0.25s ease;
+    }
+
+    .mobile-nav-drawer.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-nav-drawer a {
+      padding: 0.85rem 0;
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      border-bottom: 1px solid var(--line-color);
+    }
+
+    .mobile-nav-drawer a:last-child {
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       3. FULL-SCREEN INTERACTIVE HERO
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      padding-top: calc(var(--header-h) + 1.5rem);
+      padding-bottom: 2.5rem;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Ambient particle canvas */
+    #dust-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+    }
+
+    /* Layer 1: Oversized Editorial Background Typography */
+    .hero-bg-word-wrap {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .hero-background-title {
+      font-family: var(--font-heading);
+      font-size: clamp(4.8rem, 16.5vw, 19rem);
+      font-weight: 700;
+      line-height: 0.88;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--hero-word-color);
+      white-space: nowrap;
+      user-select: none;
+      will-change: transform, opacity;
+      transition: color 0.6s ease;
+    }
+
+    /* Main 3-column hero layout */
+    .hero-grid {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: var(--container-max);
+      margin-inline: auto;
+      padding-inline: clamp(1.25rem, 3.5vw, 3rem);
+      display: grid;
+      grid-template-columns: minmax(250px, 0.92fr) minmax(300px, 1.18fr) minmax(240px, 0.82fr);
+      align-items: center;
+      gap: clamp(1.5rem, 3vw, 3.25rem);
+    }
+
+    /* Left editorial column */
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.15rem;
+    }
+
+    .eyebrow {
+      font-family: var(--font-accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted-color);
+    }
+
+    .hero-headline {
+      font-family: var(--font-heading);
+      font-size: clamp(2.6rem, 4.7vw, 4.5rem);
+      font-weight: 600;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+    }
+
+    .hero-headline em {
+      display: block;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--accent-color);
+      transition: color 0.6s ease;
+    }
+
+    .hero-description {
+      max-width: 34ch;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: var(--muted-color);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.92rem 1.65rem;
+      border-radius: 999px;
+      background: var(--accent-color);
+      color: var(--accent-ink);
+      font-family: var(--font-nav);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px -10px var(--shadow-tint);
+      transition: transform 0.22s var(--ease-out-expo), box-shadow 0.22s ease, background-color 0.3s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px -12px var(--shadow-tint);
+    }
+
+    .primary-btn .arrow-icon {
+      display: inline-block;
+      transition: transform 0.22s var(--ease-out-expo);
+    }
+
+    .primary-btn:hover .arrow-icon {
+      transform: translate(2px, -2px);
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.82rem 1.4rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-color);
+      background: transparent;
+      color: var(--text-color);
+      font-family: var(--font-nav);
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--line-color);
+      border-color: var(--text-color);
+    }
+
+    .hero-note {
+      margin-top: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-family: var(--font-accent);
+      font-size: 0.8rem;
+      color: var(--muted-color);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-counter {
+      font-weight: 600;
+      color: var(--text-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-divider {
+      width: 28px;
+      height: 1px;
+      background: var(--line-color);
+    }
+
+    /* Layer 2: Central 3D-Tilt Floating Garment Stage */
+    .hero-center {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
+      min-height: 520px;
+    }
+
+    .stage-orbit {
+      position: relative;
+      width: min(100%, 440px);
+      aspect-ratio: 3 / 4;
+      display: grid;
+      place-items: center;
+      transform-style: preserve-3d;
+    }
+
+    /* Depth-sorted floating accessories */
+    .float-accessory {
+      position: absolute;
+      z-index: 4;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: color 0.6s ease, border-color 0.6s ease, background-color 0.6s ease;
+    }
+
+    .float-accessory.fg {
+      z-index: 16;
+    }
+
+    .acc-tag {
+      padding: 0.55rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      box-shadow: 0 12px 26px -14px var(--shadow-tint);
+      font-family: var(--font-accent);
+      font-size: 0.72rem;
+      line-height: 1.3;
+      color: var(--text-color);
+      white-space: nowrap;
+    }
+
+    .acc-tag strong {
+      display: block;
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .acc-tag span {
+      color: var(--muted-color);
+    }
+
+    .acc-svg-wrap {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--glass-bg-scrolled);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border);
+      display: grid;
+      place-items: center;
+      color: var(--text-color);
+      box-shadow: 0 12px 28px -12px var(--shadow-tint);
+    }
+
+    .acc-svg-wrap svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    .acc-1 { top: 8%; left: -12%; }
+    .acc-2 { bottom: 16%; left: -14%; }
+    .acc-3 { top: 14%; right: -12%; }
+    .acc-4 { bottom: 12%; right: -10%; }
+
+    .garment-float-shell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .garment-card-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface-color);
+      box-shadow: 0 38px 70px -28px var(--shadow-tint), 0 0 0 1px var(--line-color);
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      transform-style: preserve-3d;
+      will-change: transform, filter;
+    }
+
+    .garment-card-3d.dragging {
+      cursor: grabbing;
+    }
+
+    .garment-card-3d img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      transform: scale(var(--stage-zoom, 1));
+      transition: transform 0.55s var(--ease-out-expo);
+    }
+
+    /* Subtle glass badge anchored bottom-left of 3D stage */
+    .stage-3d-badge {
+      position: absolute;
+      left: 0.9rem;
+      bottom: 0.9rem;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.34rem 0.68rem;
+      border-radius: 999px;
+      background: rgba(18, 22, 19, 0.72);
+      backdrop-filter: blur(8px);
+      color: #F6F3EC;
+      font-family: var(--font-accent);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive 3D turntable control strip */
+    .hero-3d-controls {
+      margin-top: 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.28rem;
+      border-radius: 999px;
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      box-shadow: 0 10px 24px -18px var(--shadow-tint);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .stage-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      height: 30px;
+      padding-inline: 0.72rem;
+      border-radius: 999px;
+      font-family: var(--font-nav);
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--muted-color);
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .stage-ctrl-btn:hover {
+      color: var(--text-color);
+      background: var(--line-color);
+    }
+
+    .stage-ctrl-btn.active {
+      background: var(--text-color);
+      color: var(--bg-inner);
+    }
+
+    .stage-angle-readout {
+      padding-inline: 0.5rem;
+      font-family: var(--font-accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-color);
+      font-variant-numeric: tabular-nums;
+      min-width: 40px;
+      text-align: center;
+    }
+
+    /* Mouse-reactive studio lighting sheen */
+    .garment-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--sheen-x, 35%) var(--sheen-y, 25%), rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0) 58%);
+      mix-blend-mode: soft-light;
+    }
+
+    /* Grounded contact shadow beneath floating garment */
+    .garment-shadow {
+      position: absolute;
+      bottom: -24px;
+      left: 14%;
+      right: 14%;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, var(--shadow-tint) 0%, transparent 72%);
+      filter: blur(8px);
+      z-index: 3;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+
+    /* Optional model-viewer slot (hidden unless GLB provided in ASSETS) */
+    model-viewer#product-model {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      display: none;
+    }
+
+    .hero-piece-caption {
+      margin-top: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-accent);
+      font-size: 0.82rem;
+      color: var(--muted-color);
+      text-align: center;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hero-piece-caption button {
+      font-weight: 600;
+      color: var(--text-color);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--accent-color);
+    }
+
+    .hero-piece-price {
+      font-weight: 600;
+      color: var(--text-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right column: Collection Carousel */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .carousel-label {
+      font-family: var(--font-accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted-color);
+      margin-bottom: 0.25rem;
+    }
+
+    .collection-carousel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .collection-card {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.65rem;
+      border-radius: var(--radius-md);
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      text-align: left;
+      width: 100%;
+      transition: transform 0.25s var(--ease-out-expo), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.4s ease;
+    }
+
+    .collection-card:hover {
+      transform: translateX(-4px);
+      border-color: var(--text-color);
+    }
+
+    .collection-card.active {
+      border-color: var(--accent-color);
+      box-shadow: 0 14px 30px -18px var(--shadow-tint);
+      transform: translateX(-6px);
+    }
+
+    .collection-thumb {
+      width: 64px;
+      height: 76px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-color);
+      flex-shrink: 0;
+    }
+
+    .collection-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .collection-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.18rem;
+      min-width: 0;
+    }
+
+    .collection-name {
+      font-family: var(--font-heading);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--text-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .collection-count {
+      font-family: var(--font-accent);
+      font-size: 0.78rem;
+      color: var(--muted-color);
+      white-space: nowrap;
+    }
+
+    .collection-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+      color: var(--muted-color);
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .collection-card.active .collection-arrow {
+      background: var(--accent-color);
+      color: var(--accent-ink);
+      transform: translate(1px, -1px);
+    }
+
+    /* ==========================================================================
+       4. SHARED SECTION STYLING
+       ========================================================================== */
+    .section {
+      position: relative;
+      padding-block: clamp(4.5rem, 8vw, 7.25rem);
+      border-top: 1px solid var(--line-color);
+    }
+
+    .section-surface {
+      background: var(--surface-color);
+      transition: background-color 0.6s ease;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: clamp(2rem, 4vw, 3.25rem);
+      flex-wrap: wrap;
+    }
+
+    .section-head-copy {
+      max-width: 560px;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 3.4vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
+      margin-top: 0.45rem;
+    }
+
+    .section-sub {
+      margin-top: 0.65rem;
+      font-size: 0.96rem;
+      color: var(--muted-color);
+      max-width: 50ch;
+    }
+
+    /* ==========================================================================
+       5. FEATURED COLLECTIONS
+       ========================================================================== */
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1rem, 2vw, 1.5rem);
+    }
+
+    .featured-card {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface-color);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      text-align: left;
+      border: 1px solid var(--line-color);
+    }
+
+    .featured-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.7s var(--ease-out-expo);
+    }
+
+    .featured-card:hover img {
+      transform: scale(1.06);
+    }
+
+    .featured-scrim {
+      position: relative;
+      z-index: 2;
+      padding: 1.5rem;
+      padding-top: 4.5rem;
+      background: linear-gradient(to top, rgba(16, 18, 16, 0.88) 0%, rgba(16, 18, 16, 0.48) 55%, transparent 100%);
+      color: #F8F5EE;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .featured-kicker {
+      font-family: var(--font-accent);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.84;
+    }
+
+    .featured-title {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .featured-desc {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      opacity: 0.86;
+    }
+
+    .featured-cta {
+      margin-top: 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-nav);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #F8F5EE;
+      border-bottom: 1px solid rgba(248, 245, 238, 0.55);
+      align-self: flex-start;
+      padding-bottom: 0.18rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .featured-card:hover .featured-cta {
+      border-color: #F8F5EE;
+    }
+
+    /* ==========================================================================
+       6. THE LATEST FINDS — FILTER BAR & PRODUCT GRID
+       ========================================================================== */
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.3rem;
+      border-radius: 999px;
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .filter-tab {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-family: var(--font-nav);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted-color);
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-color);
+    }
+
+    .filter-tab.active {
+      background: var(--text-color);
+      color: var(--bg-inner);
+    }
+
+    .filter-meta-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      height: 40px;
+      padding-inline: 0.9rem 2rem;
+      border-radius: 999px;
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .result-count {
+      font-family: var(--font-accent);
+      font-size: 0.82rem;
+      color: var(--muted-color);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(1.1rem, 2vw, 1.75rem);
+    }
+
+    .product-card {
+      display: flex;
+      flex-direction: column;
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s ease, border-color 0.25s ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 42px -26px var(--shadow-tint);
+      border-color: var(--muted-color);
+    }
+
+    .product-media {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: var(--surface-color);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .product-media img,
+    .product-media svg.garment-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 15%;
+      display: block;
+      transition: transform 0.6s var(--ease-out-expo);
+    }
+
+    .product-media img.media-contain,
+    .archive-card-media img.media-contain,
+    .pdp-media img.media-contain,
+    .drawer-item-media img.media-contain,
+    .search-result-thumb img.media-contain {
+      object-fit: contain;
+      object-position: center;
+      padding: 0.75rem;
+      background: #FFFFFF;
+    }
+
+    .product-media img.media-cutout,
+    .archive-card-media img.media-cutout,
+    .pdp-media img.media-cutout,
+    .drawer-item-media img.media-cutout,
+    .search-result-thumb img.media-cutout {
+      object-fit: contain;
+      object-position: center;
+      padding: 0.85rem 0.65rem;
+      background: radial-gradient(circle at 50% 42%, #FBF9F5 0%, #ECE6DC 78%, #E1D9CC 100%);
+      filter: drop-shadow(0 16px 22px rgba(24, 21, 18, 0.22));
+    }
+
+    .drawer-item-media img.media-cutout,
+    .search-result-thumb img.media-cutout {
+      padding: 0.3rem;
+      filter: drop-shadow(0 6px 10px rgba(24, 21, 18, 0.18));
+    }
+
+    .product-card:hover .product-media img,
+    .product-card:hover .product-media svg.garment-art {
+      transform: scale(1.04);
+    }
+
+    .wishlist-toggle {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 3;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.88);
+      color: #20251F;
+      border: 1px solid rgba(32, 37, 31, 0.1);
+      display: grid;
+      place-items: center;
+      transition: transform 0.2s var(--ease-out-expo), background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .wishlist-toggle:hover {
+      transform: scale(1.08);
+    }
+
+    .wishlist-toggle.saved {
+      background: var(--accent-color);
+      color: var(--accent-ink);
+      border-color: var(--accent-color);
+    }
+
+    .wishlist-toggle svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .product-discount-note {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.85rem;
+      z-index: 2;
+      padding: 0.25rem 0.55rem;
+      border-radius: 4px;
+      background: rgba(24, 28, 24, 0.82);
+      color: #F7F3EC;
+      font-family: var(--font-accent);
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .product-body {
+      padding: 1rem 1.05rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.45rem;
+    }
+
+    .product-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: var(--font-accent);
+      font-size: 0.74rem;
+      color: var(--muted-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-name {
+      font-family: var(--font-heading);
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text-color);
+      cursor: pointer;
+    }
+
+    .product-name:hover {
+      color: var(--accent-color);
+    }
+
+    .product-price-row {
+      margin-top: auto;
+      padding-top: 0.55rem;
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-now {
+      font-family: var(--font-nav);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-color);
+    }
+
+    .price-old {
+      font-size: 0.82rem;
+      color: var(--muted-color);
+      text-decoration: line-through;
+    }
+
+    .product-size {
+      margin-left: auto;
+      font-size: 0.76rem;
+      color: var(--muted-color);
+    }
+
+    .add-bag-btn {
+      margin-top: 0.65rem;
+      width: 100%;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background: var(--text-color);
+      color: var(--bg-inner);
+      font-family: var(--font-nav);
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .add-bag-btn:hover {
+      background: var(--accent-color);
+      color: var(--accent-ink);
+    }
+
+    .condition-footnote {
+      margin-top: 1.5rem;
+      font-size: 0.82rem;
+      color: var(--muted-color);
+    }
+
+    .empty-grid-state {
+      grid-column: 1 / -1;
+      padding: 4rem 1.5rem;
+      text-align: center;
+      border: 1px dashed var(--line-color);
+      border-radius: var(--radius-md);
+      color: var(--muted-color);
+    }
+
+    .empty-grid-state h3 {
+      font-family: var(--font-heading);
+      font-size: 1.45rem;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ==========================================================================
+       7. FRESH FROM THE ARCHIVE — HORIZONTAL CAROUSEL
+       ========================================================================== */
+    .archive-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .carousel-arrow-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--line-color);
+      background: var(--card-surface);
+      color: var(--text-color);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .carousel-arrow-btn:hover {
+      background: var(--text-color);
+      color: var(--bg-inner);
+      border-color: var(--text-color);
+    }
+
+    .archive-track {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(255px, 29%);
+      gap: 1.25rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding-bottom: 0.75rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--muted-color) transparent;
+    }
+
+    .archive-card {
+      scroll-snap-align: start;
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.24s var(--ease-out-expo), border-color 0.24s ease;
+    }
+
+    .archive-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--text-color);
+    }
+
+    .archive-card-media {
+      aspect-ratio: 4 / 5;
+      background: var(--surface-color);
+      overflow: hidden;
+    }
+
+    .archive-card-media img,
+    .archive-card-media svg.garment-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .archive-card-info {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .archive-new-label {
+      font-family: var(--font-accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-color);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .archive-card-info h3 {
+      font-family: var(--font-heading);
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .archive-card-bottom {
+      margin-top: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted-color);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .archive-card-bottom strong {
+      color: var(--text-color);
+    }
+
+    /* ==========================================================================
+       8. HOW THRIFTING WORKS (01 - 03)
+       ========================================================================== */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(1.5rem, 3vw, 2.75rem);
+    }
+
+    .step-item {
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--text-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .step-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-editorial);
+      font-size: 1.8rem;
+      font-style: italic;
+      color: var(--accent-color);
+    }
+
+    .step-num-row svg {
+      width: 22px;
+      height: 22px;
+      color: var(--text-color);
+      opacity: 0.75;
+    }
+
+    .step-item h3 {
+      font-family: var(--font-heading);
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
+
+    .step-item p {
+      font-size: 0.94rem;
+      color: var(--muted-color);
+      max-width: 34ch;
+    }
+
+    /* ==========================================================================
+       9. SUSTAINABILITY EDITORIAL SECTION
+       ========================================================================== */
+    .sustainability-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(2rem, 4.5vw, 4.5rem);
+      align-items: stretch;
+    }
+
+    .sustain-image-wrap {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: var(--surface-color);
+      border: 1px solid var(--line-color);
+      min-height: 360px;
+    }
+
+    .sustain-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sustain-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .sustain-stats {
+      margin-top: 0.75rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line-color);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .sustain-stat strong {
+      display: block;
+      font-family: var(--font-heading);
+      font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+      font-weight: 600;
+      color: var(--text-color);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .sustain-stat span {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: var(--muted-color);
+    }
+
+    .illustrative-note {
+      font-size: 0.75rem;
+      color: var(--muted-color);
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       10. NEWSLETTER & EDITORIAL FOOTER
+       ========================================================================== */
+    .newsletter-band {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 2rem;
+      align-items: center;
+      padding-bottom: 3.5rem;
+      border-bottom: 1px solid var(--line-color);
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0.65rem;
+      width: 100%;
+      max-width: 480px;
+      margin-left: auto;
+    }
+
+    .newsletter-input {
+      flex: 1;
+      height: 48px;
+      padding-inline: 1.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-color);
+      background: var(--input-bg);
+      color: var(--text-color);
+      font-size: 0.9rem;
+    }
+
+    .newsletter-input::placeholder {
+      color: var(--muted-color);
+    }
+
+    .newsletter-feedback {
+      margin-top: 0.6rem;
+      font-size: 0.84rem;
+      text-align: right;
+      min-height: 1.25rem;
+    }
+
+    .newsletter-feedback.error {
+      color: #B42318;
+    }
+
+    .newsletter-feedback.success {
+      color: var(--primary-color);
+      font-weight: 500;
+    }
+
+    .footer-main {
+      padding-top: 3rem;
+      padding-bottom: 2.5rem;
+      display: grid;
+      grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+      gap: 2rem;
+    }
+
+    .footer-brand p {
+      margin-top: 0.85rem;
+      font-size: 0.9rem;
+      color: var(--muted-color);
+      max-width: 30ch;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-nav);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.9rem;
+      color: var(--text-color);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.88rem;
+      color: var(--muted-color);
+    }
+
+    .footer-col button,
+    .footer-col a {
+      transition: color 0.2s ease;
+      text-align: left;
+    }
+
+    .footer-col button:hover,
+    .footer-col a:hover {
+      color: var(--text-color);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .footer-bottom {
+      padding-block: 1.5rem 2.25rem;
+      border-top: 1px solid var(--line-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted-color);
+    }
+
+    /* ==========================================================================
+       11. OVERLAYS: DRAWERS, MODALS, SEARCH & TOASTS
+       ========================================================================== */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 18, 15, 0.48);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .overlay-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 110;
+      width: min(100vw, 440px);
+      background: var(--card-surface);
+      color: var(--text-color);
+      border-left: 1px solid var(--line-color);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.36s var(--ease-out-expo);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.16);
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--line-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h3 {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .drawer-footer {
+      padding: 1.25rem 1.5rem 1.5rem;
+      border-top: 1px solid var(--line-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .subtotal-row strong {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+    }
+
+    .prototype-notice {
+      padding: 0.75rem 0.9rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-color);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: var(--muted-color);
+    }
+
+    /* Bag / Wishlist list items */
+    .drawer-item {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 0.95rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line-color);
+    }
+
+    .drawer-item-media {
+      width: 76px;
+      height: 94px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-color);
+    }
+
+    .drawer-item-media img,
+    .drawer-item-media svg.garment-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .drawer-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.28rem;
+    }
+
+    .drawer-item-info h4 {
+      font-family: var(--font-heading);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .drawer-item-meta {
+      font-size: 0.76rem;
+      color: var(--muted-color);
+    }
+
+    .drawer-item-actions {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--line-color);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .qty-stepper button {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .qty-stepper button:hover {
+      background: var(--line-color);
+    }
+
+    .qty-stepper span {
+      min-width: 26px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .text-action-btn {
+      font-size: 0.78rem;
+      color: var(--muted-color);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .text-action-btn:hover {
+      color: var(--accent-color);
+    }
+
+    /* Account drawer */
+    .account-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--line-color);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .field-group label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted-color);
+    }
+
+    .field-group input,
+    .field-group select {
+      height: 42px;
+      padding-inline: 0.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-color);
+      background: var(--input-bg);
+      color: var(--text-color);
+      font-size: 0.88rem;
+    }
+
+    .order-card {
+      padding: 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-color);
+      background: var(--surface-color);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.84rem;
+    }
+
+    .order-card-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Center Modals (Product Detail + Info) */
+    .modal {
+      position: fixed;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -46%) scale(0.97);
+      z-index: 115;
+      width: min(92vw, 880px);
+      max-height: 90svh;
+      overflow-y: auto;
+      background: var(--card-surface);
+      color: var(--text-color);
+      border: 1px solid var(--line-color);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 40px 80px -24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s var(--ease-out-expo), opacity 0.25s ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-close-floating {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      z-index: 5;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--card-surface);
+      border: 1px solid var(--line-color);
+      display: grid;
+      place-items: center;
+      color: var(--text-color);
+    }
+
+    .modal-close-floating:hover {
+      background: var(--line-color);
+    }
+
+    .pdp-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .pdp-media {
+      position: relative;
+      background: var(--surface-color);
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      perspective: 1000px;
+    }
+
+    .pdp-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-y;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .pdp-stage.dragging {
+      cursor: grabbing;
+    }
+
+    .pdp-media img,
+    .pdp-media svg.garment-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      transform: scale(var(--pdp-zoom, 1));
+      transition: transform 0.45s var(--ease-out-expo);
+    }
+
+    .pdp-view-bar {
+      position: absolute;
+      left: 0.9rem;
+      right: 0.9rem;
+      bottom: 0.9rem;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pdp-view-pills {
+      display: inline-flex;
+      gap: 0.22rem;
+      padding: 0.22rem;
+      border-radius: 999px;
+      background: rgba(18, 22, 19, 0.72);
+      backdrop-filter: blur(8px);
+    }
+
+    .pdp-view-btn {
+      padding: 0.34rem 0.72rem;
+      border-radius: 999px;
+      font-family: var(--font-nav);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(248, 245, 238, 0.78);
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .pdp-view-btn.active {
+      background: #F6F3EC;
+      color: #181C19;
+    }
+
+    .pdp-content {
+      padding: clamp(1.5rem, 3vw, 2.5rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .pdp-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+      line-height: 1.15;
+    }
+
+    .pdp-prices {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pdp-prices .price-now {
+      font-size: 1.35rem;
+    }
+
+    .pdp-specs {
+      padding-block: 0.9rem;
+      border-top: 1px solid var(--line-color);
+      border-bottom: 1px solid var(--line-color);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    .pdp-specs span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted-color);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .pdp-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .pdp-actions .primary-btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    .info-modal {
+      width: min(92vw, 560px);
+      padding: 2rem;
+    }
+
+    .info-modal h3 {
+      font-family: var(--font-heading);
+      font-size: 1.7rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .info-modal p {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--muted-color);
+      margin-bottom: 0.85rem;
+    }
+
+    /* Search Overlay */
+    .search-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 120;
+      background: var(--card-surface);
+      border-bottom: 1px solid var(--line-color);
+      padding: 1.5rem clamp(1.25rem, 3.5vw, 3rem) 2rem;
+      transform: translateY(-105%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.34s var(--ease-out-expo), opacity 0.24s ease;
+      max-height: 85svh;
+      overflow-y: auto;
+    }
+
+    .search-overlay.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .search-inner {
+      max-width: 920px;
+      margin-inline: auto;
+    }
+
+    .search-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border-bottom: 1.5px solid var(--text-color);
+      padding-bottom: 0.65rem;
+    }
+
+    .search-bar-row input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: var(--font-heading);
+      font-size: clamp(1.2rem, 2.5vw, 1.75rem);
+      color: var(--text-color);
+      outline: none;
+    }
+
+    .search-results-grid {
+      margin-top: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .search-result-card {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.6rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-color);
+      background: var(--surface-color);
+      text-align: left;
+      transition: border-color 0.2s ease;
+    }
+
+    .search-result-card:hover {
+      border-color: var(--accent-color);
+    }
+
+    .search-result-thumb {
+      width: 54px;
+      height: 68px;
+      border-radius: 4px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .search-result-thumb img,
+    .search-result-thumb svg.garment-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+      pointer-events: none;
+      width: min(92vw, 420px);
+    }
+
+    .toast {
+      padding: 0.78rem 1.25rem;
+      border-radius: 999px;
+      background: var(--text-color);
+      color: var(--bg-inner);
+      font-family: var(--font-nav);
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       12. RESPONSIVE BREAKPOINTS (All Devices: Desktop, Laptop, Tablet, Mobile)
+       ========================================================================== */
+    @media (max-width: 1280px) {
+      .hero-grid {
+        gap: 1.75rem;
+        grid-template-columns: minmax(220px, 0.9fr) minmax(270px, 1.12fr) minmax(220px, 0.85fr);
+      }
+
+      .acc-1 { left: -4%; }
+      .acc-2 { left: -4%; }
+      .acc-3 { right: -4%; }
+      .acc-4 { right: -4%; }
+    }
+
+    @media (max-width: 1120px) {
+      .hero-grid {
+        grid-template-columns: 1fr 1.05fr;
+        grid-template-rows: auto auto;
+      }
+
+      .hero-right {
+        grid-column: 1 / -1;
+        margin-top: 1.25rem;
+      }
+
+      .collection-carousel {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .collection-card {
+        transform: none !important;
+      }
+
+      .featured-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      body {
+        /* Avoid fixed-bg repaint jank on mobile Safari & Android browsers */
+        background-attachment: scroll;
+      }
+
+      .desktop-nav {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .drawer {
+        height: 100dvh;
+      }
+
+      .drawer-footer {
+        padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+      }
+
+      .sustainability-grid,
+      .newsletter-band,
+      .pdp-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .newsletter-form {
+        margin-left: 0;
+        max-width: 100%;
+      }
+
+      .newsletter-feedback {
+        text-align: left;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .archive-track {
+        grid-auto-columns: minmax(225px, 44%);
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .filter-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .filter-tabs {
+        width: 100%;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .filter-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .filter-meta-controls {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .filter-select {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --header-h: 60px;
+      }
+
+      .logo {
+        font-size: 1.08rem;
+        gap: 0.42rem;
+      }
+
+      .logo-mark {
+        width: 26px;
+        height: 26px;
+        font-size: 0.82rem;
+      }
+
+      .header-inner {
+        gap: 0.5rem;
+      }
+
+      .header-actions {
+        gap: 0.15rem;
+      }
+
+      .icon-btn {
+        min-width: 36px;
+        height: 36px;
+      }
+
+      .bag-btn span.bag-label {
+        display: none;
+      }
+
+      .bag-btn {
+        height: 36px;
+        padding-inline: 0.65rem;
+        gap: 0.35rem;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: calc(var(--header-h) + 1.25rem);
+        padding-bottom: 2.75rem;
+      }
+
+      .hero-background-title {
+        font-size: clamp(2.85rem, 15.5vw, 5.2rem);
+        letter-spacing: 0.04em;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+
+      .hero-center {
+        order: 1;
+        min-height: auto;
+      }
+
+      .stage-orbit {
+        width: min(84vw, 330px);
+      }
+
+      .hero-3d-controls {
+        padding: 0.25rem;
+      }
+
+      .stage-ctrl-btn {
+        height: 36px;
+        padding-inline: 0.68rem;
+      }
+
+      .float-accessory {
+        display: none;
+      }
+
+      .hero-left {
+        order: 2;
+      }
+
+      .hero-headline {
+        font-size: clamp(2.25rem, 10vw, 3rem);
+      }
+
+      .hero-right {
+        order: 3;
+        margin-top: 0;
+      }
+
+      .collection-carousel {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 0.35rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .collection-carousel::-webkit-scrollbar {
+        display: none;
+      }
+
+      .collection-card {
+        flex: 0 0 210px;
+        scroll-snap-align: start;
+      }
+
+      .featured-grid,
+      .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.78rem;
+      }
+
+      .featured-scrim {
+        padding: 1rem;
+      }
+
+      .featured-title {
+        font-size: 1.15rem;
+      }
+
+      .featured-desc {
+        display: none;
+      }
+
+      .archive-track {
+        grid-auto-columns: minmax(210px, 66%);
+        gap: 0.85rem;
+      }
+
+      .product-body {
+        padding: 0.75rem 0.78rem 0.85rem;
+        gap: 0.35rem;
+      }
+
+      .product-name {
+        font-size: 0.92rem;
+      }
+
+      .product-price-row {
+        gap: 0.38rem;
+        flex-wrap: wrap;
+      }
+
+      .product-size {
+        margin-left: 0;
+        width: 100%;
+      }
+
+      .add-bag-btn {
+        height: 40px;
+        font-size: 0.78rem;
+      }
+
+      .sustain-stats {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .newsletter-form {
+        flex-direction: column;
+      }
+
+      .newsletter-form .primary-btn {
+        justify-content: center;
+        min-height: 46px;
+      }
+
+      .footer-main {
+        grid-template-columns: 1fr;
+      }
+
+      .modal {
+        width: min(95vw, 540px);
+        max-height: 92dvh;
+        border-radius: var(--radius-md);
+      }
+
+      .pdp-media {
+        aspect-ratio: 4 / 4;
+      }
+
+      .pdp-content {
+        padding: 1.25rem;
+      }
+
+      .toast-container {
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
+
+    @media (max-width: 360px) {
+      .product-grid,
+      .featured-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-orbit {
+        width: 90vw;
+      }
+    }
+
+    /* Reduced motion accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      #dust-canvas {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       HEADER — Fixed Glass Navigation
+       ====================================================================== -->
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#home" class="logo" aria-label="RE:WORN Home">
+        <span class="logo-mark" aria-hidden="true">R:</span>
+        <span>RE:WORN</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#explore" class="nav-link">Explore</a>
+        <a href="#new-arrivals" class="nav-link">New Arrivals</a>
+        <a href="#collections" class="nav-link">Collections</a>
+        <a href="#about" class="nav-link">About Us</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="open-search-btn" aria-label="Search finds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
+
+        <button class="icon-btn" id="open-wishlist-btn" aria-label="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.5s-7-4.4-9.2-8.8C1.2 8.5 3.1 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.7 0 5.6 3.5 4 6.7-2.2 4.4-9.2 8.8-9.2 8.8Z" />
+          </svg>
+          <span class="action-badge empty" id="wishlist-count">0</span>
+        </button>
+
+        <button class="icon-btn" id="open-account-btn" aria-label="Account profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+          </svg>
+        </button>
+
+        <button class="bag-btn" id="open-bag-btn" aria-label="Shopping bag">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8h12l1 12H5L6 8Z" />
+            <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          <span class="bag-label">Bag</span>
+          <span class="bag-count" id="cart-count">0</span>
+        </button>
+
+        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav-drawer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Mobile navigation">
+    <a href="#home">Home</a>
+    <a href="#explore">Explore</a>
+    <a href="#new-arrivals">New Arrivals</a>
+    <a href="#collections">Collections</a>
+    <a href="#about">About Us</a>
+  </nav>
+
+  <main>
+    <!-- ====================================================================
+         HERO — Full-Screen Interactive Campaign Experience
+         ==================================================================== -->
+    <section class="hero" id="home" aria-label="Featured collection showcase">
+      <canvas id="dust-canvas" aria-hidden="true"></canvas>
+
+      <div class="hero-bg-word-wrap" aria-hidden="true">
+        <h1 class="hero-background-title" id="hero-bg-word">STREETWEAR</h1>
+      </div>
+
+      <div class="hero-grid">
+        <!-- Left Copy -->
+        <div class="hero-left">
+          <span class="eyebrow">Curated. Pre-loved. Redefined.</span>
+          <h2 class="hero-headline">
+            Wear the
+            <em id="hero-accent-word">Unfiltered.</em>
+          </h2>
+          <p class="hero-description" id="hero-copy">
+            Oversized varsity jackets, heavyweight hoodies, and utility cargos curated for urban layering.
+          </p>
+          <button class="primary-btn" id="hero-cta-btn">
+            Explore the Collection
+            <span class="arrow-icon" aria-hidden="true">↗</span>
+          </button>
+          <div class="hero-note">
+            <span class="hero-counter" id="hero-counter">02 / 04</span>
+            <span class="hero-divider" aria-hidden="true"></span>
+            <span id="hero-mood">Bold cuts. Zero repeats.</span>
+          </div>
+        </div>
+
+        <!-- Center 3D Parallax Garment Showcase -->
+        <div class="hero-center" id="hero-stage">
+          <div class="stage-orbit" id="stage-orbit">
+            <!-- Floating depth-sorted accessories (behind & front) -->
+            <div class="float-accessory acc-1 acc-tag" data-depth="-22" id="acc-slot-1">
+              <strong id="acc-1-title">Wool &amp; Hide</strong>
+              <span id="acc-1-sub">Heavyweight</span>
+            </div>
+
+            <div class="float-accessory acc-2 acc-svg-wrap" data-depth="28" id="acc-slot-2" aria-hidden="true">
+              <!-- Populated dynamically with themed accessory SVG -->
+            </div>
+
+            <div class="float-accessory fg acc-3 acc-svg-wrap" data-depth="-30" id="acc-slot-3" aria-hidden="true">
+              <!-- Populated dynamically with themed accessory SVG -->
+            </div>
+
+            <div class="float-accessory fg acc-4 acc-tag" data-depth="24" id="acc-slot-4">
+              <strong id="acc-4-title">Grade: Like New</strong>
+              <span id="acc-4-sub">Drop Edition</span>
+            </div>
+
+            <div class="garment-shadow" id="garment-shadow" aria-hidden="true"></div>
+
+            <div class="garment-float-shell" id="garment-float-shell">
+              <div class="garment-card-3d" id="garment-card-3d" role="button" tabindex="0" aria-label="Drag to rotate featured 3D garment or press Enter to inspect">
+                <img
+                  id="hero-product-img"
+                  src="/assets/aistudio/image.png_9c47530f_2693d229.png"
+                  alt="Forest-green wool varsity jacket on 3D mannequin turntable"
+                  referrerpolicy="no-referrer"
+                />
+                <model-viewer
+                  id="product-model"
+                  alt="3D vintage garment"
+                  camera-controls
+                  disable-zoom
+                  environment-image="neutral"
+                  exposure="1.2"
+                  interaction-prompt="none">
+                </model-viewer>
+                <div class="garment-sheen" id="garment-sheen" aria-hidden="true"></div>
+                <div class="stage-3d-badge" id="stage-3d-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+                    <path d="m3 7 9 5 9-5M12 12v10" />
+                  </svg>
+                  <span>3D View</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-piece-caption">
+            <button id="hero-inspect-btn">Retro Varsity Jacket</button>
+            <span aria-hidden="true">·</span>
+            <span class="hero-piece-price" id="hero-piece-price">₹1,499</span>
+            <span aria-hidden="true">·</span>
+            <span id="hero-piece-cond">Like New</span>
+          </div>
+
+          <div class="hero-3d-controls" aria-label="3D view controls">
+            <span class="stage-angle-readout" id="stage-angle-readout">0°</span>
+            <button type="button" class="stage-ctrl-btn active" id="btn-auto-orbit" aria-pressed="true">Auto-Orbit</button>
+            <button type="button" class="stage-ctrl-btn" id="btn-stage-zoom" aria-pressed="false">Zoom</button>
+            <button type="button" class="stage-ctrl-btn" id="btn-stage-reset">Reset</button>
+          </div>
+        </div>
+
+        <!-- Right Collection Carousel -->
+        <div class="hero-right">
+          <div class="carousel-label">Switch Collection</div>
+          <div class="collection-carousel" id="collection-carousel" role="tablist" aria-label="Collection themes">
+            <!-- Populated by JS from COLLECTIONS config -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         FEATURED COLLECTIONS
+         ==================================================================== -->
+    <section class="section" id="collections" aria-labelledby="collections-heading">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-head-copy">
+            <span class="eyebrow">Curated Chapters</span>
+            <h2 class="section-title" id="collections-heading">Find Your Next Favourite.</h2>
+            <p class="section-sub">Four distinct wardrobes, edited piece by piece. Select a chapter to shift the storefront mood and browse its finds.</p>
+          </div>
+        </div>
+
+        <div class="featured-grid" id="featured-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TRENDING FINDS — PRODUCT GRID & FILTERS
+         ==================================================================== -->
+    <section class="section section-surface" id="explore" aria-labelledby="explore-heading">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-head-copy">
+            <span class="eyebrow">Curated Archive</span>
+            <h2 class="section-title" id="explore-heading">The Latest Finds</h2>
+            <p class="section-sub">One-of-one garments sourced, cleaned, and inspected individually. Condition varies naturally by age and wear.</p>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="filter-tabs" id="collection-filter-tabs" role="tablist" aria-label="Filter products by collection">
+            <button class="filter-tab active" data-filter="all">All Finds</button>
+            <button class="filter-tab" data-filter="vintage">Vintage</button>
+            <button class="filter-tab" data-filter="streetwear">Streetwear</button>
+            <button class="filter-tab" data-filter="denim">Denim</button>
+            <button class="filter-tab" data-filter="luxury">Luxury Finds</button>
+            <button class="filter-tab" data-filter="accessories">Accessories</button>
+          </div>
+
+          <div class="filter-meta-controls">
+            <label for="category-select" class="sr-only">Filter by category</label>
+            <select id="category-select" class="filter-select">
+              <option value="all">All Categories</option>
+              <option value="Outerwear">Outerwear</option>
+              <option value="Streetwear">Streetwear</option>
+              <option value="Denim">Denim</option>
+              <option value="Knitwear">Knitwear</option>
+              <option value="T-Shirts">T-Shirts</option>
+              <option value="Bottomwear">Bottomwear</option>
+              <option value="Footwear">Footwear</option>
+              <option value="Shirts">Shirts</option>
+              <option value="Sweatshirts">Sweatshirts</option>
+              <option value="Accessories">Accessories</option>
+            </select>
+            <span class="result-count" id="result-count">28 pieces</span>
+          </div>
+        </div>
+
+        <div class="product-grid" id="product-grid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <p class="condition-footnote">
+          Sample catalog for this storefront prototype. Prices shown in INR; condition labels reflect Like New, Excellent, Very Good, or Good.
+        </p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         RECENTLY ADDED — HORIZONTAL CAROUSEL
+         ==================================================================== -->
+    <section class="section" id="new-arrivals" aria-labelledby="archive-heading">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-head-copy">
+            <span class="eyebrow">Just Catalogued</span>
+            <h2 class="section-title" id="archive-heading">Fresh From The Archive</h2>
+            <p class="section-sub">Newly inspected drops added this week. Each listing represents a single available size.</p>
+          </div>
+          <div class="archive-controls">
+            <button class="carousel-arrow-btn" id="archive-prev" aria-label="Scroll archive left">←</button>
+            <button class="carousel-arrow-btn" id="archive-next" aria-label="Scroll archive right">→</button>
+          </div>
+        </div>
+
+        <div class="archive-track" id="archive-track" tabindex="0" aria-label="Recently added pieces">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         HOW THRIFTING WORKS
+         ==================================================================== -->
+    <section class="section section-surface" aria-labelledby="steps-heading">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-head-copy">
+            <span class="eyebrow">Simple Process</span>
+            <h2 class="section-title" id="steps-heading">How Thrifting Works</h2>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-item reveal">
+            <div class="step-num-row">
+              <span>01</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </div>
+            <h3>Discover</h3>
+            <p>Explore unique second-hand pieces curated individually for fabric, cut, and lasting character.</p>
+          </article>
+
+          <article class="step-item reveal">
+            <div class="step-num-row">
+              <span>02</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M5 12l4 4L19 7" />
+              </svg>
+            </div>
+            <h3>Choose</h3>
+            <p>Find your style, confirm your fit, and review the garment's transparent condition tier before adding to bag.</p>
+          </article>
+
+          <article class="step-item reveal">
+            <div class="step-num-row">
+              <span>03</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                <path d="M21 3v6h-6" />
+              </svg>
+            </div>
+            <h3>Rewear</h3>
+            <p>Give quality clothing another life in your wardrobe instead of settling for disposable mass production.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SUSTAINABILITY SECTION
+         ==================================================================== -->
+    <section class="section" id="about" aria-labelledby="sustain-heading">
+      <div class="container">
+        <div class="sustainability-grid">
+          <div class="sustain-image-wrap reveal">
+            <img
+              src="/src/assets/images/editorial_sustainability_archive_1797665032833.jpg"
+              alt="Curated vintage coats, denim jackets, and knitwear hanging neatly in a sunlit studio"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+
+          <div class="sustain-copy reveal">
+            <span class="eyebrow">Thoughtful Wardrobe</span>
+            <h2 class="section-title" id="sustain-heading">Better Style. Less Waste.</h2>
+            <p class="section-sub">
+              Every pre-loved piece is an opportunity to extend the life of clothing, reduce textile waste, and make fashion more thoughtful. Good clothes deserve another story.
+            </p>
+
+            <div class="sustain-stats">
+              <div class="sustain-stat">
+                <strong>2× Life</strong>
+                <span>Give well-made garments another chapter in rotation.</span>
+              </div>
+              <div class="sustain-stat">
+                <strong>1 of 1</strong>
+                <span>Choose unique vintage cuts over mass-produced stock.</span>
+              </div>
+              <div class="sustain-stat">
+                <strong>~70%</strong>
+                <span>Illustrative lower retail markup versus archival MRP.</span>
+              </div>
+            </div>
+            <p class="illustrative-note">
+              Figures shown above are illustrative editorial benchmarks for this prototype rather than audited environmental claims.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       NEWSLETTER & FOOTER
+       ====================================================================== -->
+  <footer class="section section-surface" style="padding-bottom: 0;">
+    <div class="container">
+      <div class="newsletter-band">
+        <div>
+          <span class="eyebrow">Weekly Dispatch</span>
+          <h2 class="section-title">Good Finds. Straight To Your Inbox.</h2>
+          <p class="section-sub">Early previews before rare outerwear, denim, and archival drops hit the main grid.</p>
+        </div>
+
+        <div>
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <label for="newsletter-email" class="sr-only">Email address</label>
+            <input
+              type="email"
+              id="newsletter-email"
+              class="newsletter-input"
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            />
+            <button type="submit" class="primary-btn">Subscribe</button>
+          </form>
+          <div class="newsletter-feedback" id="newsletter-feedback" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="#home" class="logo">
+            <span class="logo-mark" aria-hidden="true">R:</span>
+            <span>RE:WORN</span>
+          </a>
+          <p>Good clothes deserve another story. Curated pre-loved apparel and one-of-one vintage finds.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Shop</h4>
+          <ul>
+            <li><a href="#explore" data-footer-filter="all">All Finds</a></li>
+            <li><a href="#explore" data-footer-filter="vintage">Vintage Classics</a></li>
+            <li><a href="#explore" data-footer-filter="streetwear">Streetwear</a></li>
+            <li><a href="#explore" data-footer-filter="denim">Denim Archive</a></li>
+            <li><a href="#explore" data-footer-filter="luxury">Luxury Finds</a></li>
+            <li><a href="#explore" data-footer-filter="accessories">Accessories</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Information</h4>
+          <ul>
+            <li><a href="#about">About RE:WORN</a></li>
+            <li><button type="button" data-info-modal="contact">Contact</button></li>
+            <li><button type="button" data-info-modal="shipping">Shipping &amp; Returns</button></li>
+            <li><button type="button" data-info-modal="privacy">Privacy Policy</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Follow</h4>
+          <ul>
+            <li><button type="button" data-info-modal="instagram">Instagram</button></li>
+            <li><button type="button" data-info-modal="pinterest">Pinterest</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 RE:WORN Archive. Prototype storefront — payments and live checkout are disabled.</span>
+        <span>Crafted as a single-file editorial experience.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       INTERACTIVE OVERLAYS (Search, Bag, Wishlist, Account, PDP, Info, Toast)
+       ====================================================================== -->
+  <div class="overlay-backdrop" id="overlay-backdrop"></div>
+
+  <!-- Live Search Overlay -->
+  <div class="search-overlay" id="search-overlay" role="dialog" aria-modal="true" aria-label="Search archive">
+    <div class="search-inner">
+      <div class="search-bar-row">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <label for="search-input" class="sr-only">Search by product name, category, collection, or style</label>
+        <input type="search" id="search-input" placeholder="Search leather, varsity, denim, cargo, hoodie..." autocomplete="off" />
+        <button class="icon-btn" id="close-search-btn" aria-label="Close search">✕</button>
+      </div>
+      <div class="search-results-grid" id="search-results-grid"></div>
+    </div>
+  </div>
+
+  <!-- Shopping Bag Drawer -->
+  <aside class="drawer" id="bag-drawer" role="dialog" aria-modal="true" aria-label="Shopping bag">
+    <div class="drawer-header">
+      <h3>Shopping Bag</h3>
+      <button class="icon-btn" data-close-overlays aria-label="Close bag">✕</button>
+    </div>
+    <div class="drawer-body" id="bag-items-container"></div>
+    <div class="drawer-footer">
+      <div class="subtotal-row">
+        <span>Estimated Subtotal</span>
+        <strong id="bag-subtotal">₹0</strong>
+      </div>
+      <div class="prototype-notice">
+        Prototype preview: Your bag is saved locally in this browser. Live payment and checkout processing are not active.
+      </div>
+      <button class="secondary-btn" id="clear-bag-btn">Clear Bag</button>
+    </div>
+  </aside>
+
+  <!-- Wishlist Drawer -->
+  <aside class="drawer" id="wishlist-drawer" role="dialog" aria-modal="true" aria-label="Saved wishlist">
+    <div class="drawer-header">
+      <h3>Saved Finds</h3>
+      <button class="icon-btn" data-close-overlays aria-label="Close wishlist">✕</button>
+    </div>
+    <div class="drawer-body" id="wishlist-items-container"></div>
+  </aside>
+
+  <!-- Account & Mock Orders Drawer -->
+  <aside class="drawer" id="account-drawer" role="dialog" aria-modal="true" aria-label="Account profile">
+    <div class="drawer-header">
+      <h3>Account</h3>
+      <button class="icon-btn" data-close-overlays aria-label="Close account">✕</button>
+    </div>
+    <div class="drawer-body">
+      <form class="account-form" id="account-form">
+        <div class="prototype-notice">
+          Client-side profile saved locally in your browser — no sign-in required.
+        </div>
+        <div class="field-group">
+          <label for="profile-name">Full Name</label>
+          <input type="text" id="profile-name" placeholder="Aarav Mehta" />
+        </div>
+        <div class="field-group">
+          <label for="profile-email">Email</label>
+          <input type="email" id="profile-email" placeholder="aarav@example.com" />
+        </div>
+        <div class="field-group">
+          <label for="profile-size">Preferred Size</label>
+          <select id="profile-size">
+            <option value="S">Small (S)</option>
+            <option value="M">Medium (M)</option>
+            <option value="L">Large (L)</option>
+            <option value="XL">Extra Large (XL)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="profile-city">City</label>
+          <input type="text" id="profile-city" placeholder="Bengaluru" />
+        </div>
+        <button type="submit" class="primary-btn" style="justify-content:center;">Save Preferences</button>
+      </form>
+
+      <div>
+        <h4 style="font-family:var(--font-nav);font-size:0.82rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem;">Sample Order History</h4>
+        <div id="mock-orders-list" style="display:flex;flex-direction:column;gap:0.75rem;"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Product Detail Modal -->
+  <div class="modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="pdp-title">
+    <button class="modal-close-floating" data-close-overlays aria-label="Close product detail">✕</button>
+    <div class="pdp-grid" id="pdp-content"></div>
+  </div>
+
+  <!-- Info Modal (Footer links) -->
+  <div class="modal info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <button class="modal-close-floating" data-close-overlays aria-label="Close information dialog">✕</button>
+    <h3 id="info-modal-title"></h3>
+    <div id="info-modal-body"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ======================================================================
+       APPLICATION LOGIC (Vanilla JS + GSAP + LocalStorage Persistence)
+       ====================================================================== -->
+  <script>
+    (() => {
+      "use strict";
+
+      /* --------------------------------------------------------------------
+         1. CENTRALIZED ASSET CONFIG
+         Replace paths or add optional `.glb` URLs here anytime.
+         -------------------------------------------------------------------- */
+      const ASSETS = {
+        /* User-supplied 3D turntable mannequin renders (primary hero & catalog 3D views) */
+        vintageLeather: "/assets/aistudio/image.png_5821e4f3_a57b9504.png",
+        streetwearVarsity: "/assets/aistudio/image.png_9c47530f_2693d229.png",
+        denimJacket: "/assets/aistudio/image.png_5b7f3ee9_f84f9562.png",
+        luxuryTrench: "/assets/aistudio/image.png_fbfb6211_ad4b1a79.png",
+
+        /* Alternate flat studio front views for PDP angle switcher */
+        vintageLeatherFlat: "/src/assets/images/hero_vintage_leather_1797665029978.jpg",
+        streetwearVarsityFlat: "/src/assets/images/hero_streetwear_varsity_1797665030438.jpg",
+        denimJacketFlat: "/src/assets/images/hero_denim_jacket_1797665030872.jpg",
+        luxuryTrenchFlat: "/src/assets/images/hero_luxury_trench_1797665032483.jpg",
+
+        /* Supporting photography */
+        retroSneakers: "/src/assets/images/product_retro_sneakers_1797665032492.jpg",
+        sustainabilityRack: "/src/assets/images/editorial_sustainability_archive_1797665032833.jpg",
+
+        /* Newly generated studio outfit photography */
+        cashmereCrewneck: "/src/assets/images/product_cashmere_crewneck_1797667276068.jpg",
+        woolBlazer: "/src/assets/images/product_wool_blazer_1797667276364.jpg",
+        rustCardigan: "/src/assets/images/product_rust_cardigan_1797667277840.jpg",
+        corduroyOvershirt: "/src/assets/images/product_corduroy_overshirt_1797667278318.jpg",
+        boxyHoodie: "/src/assets/images/product_boxy_hoodie_1797667277586.jpg",
+        choreCoat: "/src/assets/images/product_chore_coat_1797667279040.jpg",
+        cargoPants: "/src/assets/images/product_cargo_pants_1797667868725.jpg",
+        sportsSweatshirt: "/src/assets/images/product_sports_sweatshirt_1797667866963.jpg",
+        pleatedTrousers: "/src/assets/images/product_pleated_trousers_1797667867082.jpg",
+        trackWindbreaker: "/src/assets/images/product_track_windbreaker_1797667865133.jpg",
+        skateFlannel: "/src/assets/images/product_skate_flannel_1797667865662.jpg",
+        carpenterJeans: "/src/assets/images/product_carpenter_jeans_1797667867038.jpg",
+        classicGraphicTee: "/src/assets/images/classic_graphic_tee_1797669893281.jpg",
+
+        /* User-supplied lookbook outfits & accessories (transparent WebP cutouts) */
+        outfitBlackLeatherTie: "/assets/aistudio/image.png_5c73c28a_09ee4a51.webp",
+        outfitOxbloodLeather: "/assets/aistudio/image__1_.png_a60c7bdb_ff394825.webp",
+        outfitCreamBlouson: "/assets/aistudio/image__2_.png_134d02b1_92bcfa36.webp",
+        outfitBlueVestPreppy: "/assets/aistudio/image__3_.png_823f08d4_c6547532.webp",
+        outfitCableQuarterZip: "/assets/aistudio/image__4_.png_be5b626c_8aced2ba.webp",
+        outfitEspressoPinstripe: "/assets/aistudio/image__5_.png_e8c29361_a735a9b2.webp",
+        outfitGothicMoto: "/assets/aistudio/image__11_.png_9c72c66c_09013242.webp",
+        outfitFloralBandhgala: "/assets/aistudio/image__7_.png_22385810_c649c870.webp",
+        accTankWatch: "/assets/aistudio/image__12_.png_d83c1ca3_54d0786f.webp",
+        archiveNineJackets: "/assets/aistudio/download__1_.jpg_8ab0d3de_231fafd1.webp",
+
+        glb: {
+          vintage: null,
+          streetwear: null,
+          denim: null,
+          luxury: null
+        }
+      };
+
+      /* Minimal inline SVG studio garment plates for secondary catalog slots
+         so all 10 products look cohesive with zero broken images. */
+      function buildGarmentSVG(variant) {
+        const specs = {
+          tee: {
+            bg1: "#ECE5D8", bg2: "#DFD5C4", fill: "#F5F2EB", stroke: "#B8AEA0", accent: "#C56B45",
+            label: "HEAVY COTTON · 1998",
+            shape: `<path d="M98 76 L62 108 L80 132 L100 116 L100 286 L200 286 L200 116 L220 132 L238 108 L202 76 L176 76 C172 94 128 94 124 76 Z" fill="#F5F2EB" stroke="#AEA496" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M124 76 C132 98 168 98 176 76" fill="none" stroke="#8C8275" stroke-width="2"/>
+                    <rect x="116" y="138" width="68" height="36" rx="2" fill="none" stroke="#C56B45" stroke-width="2"/>
+                    <text x="150" y="159" text-anchor="middle" font-family="Playfair Display, serif" font-size="13" font-weight="700" fill="#2A2622">RE:WORN</text>
+                    <text x="150" y="169" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="5.5" letter-spacing="1.8" fill="#6E665C">ARCHIVE PRESS</text>
+                    <line x1="100" y1="274" x2="200" y2="274" stroke="#CEC5B8" stroke-dasharray="3 3" stroke-width="1.2"/>`
+          },
+          cargo: {
+            bg1: "#DFDFD4", bg2: "#CFCFC0", fill: "#5A624B", stroke: "#3F4634", accent: "#A3B16E",
+            label: "RIPSTOP TWILL · UTILITY",
+            shape: `<path d="M94 64 L206 64 L216 292 L166 292 L150 144 L134 292 L84 292 Z" fill="#5A624B" stroke="#39402E" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="94" y="64" width="112" height="18" fill="#4D543F" stroke="#39402E" stroke-width="1.5"/>
+                    <line x1="150" y1="64" x2="150" y2="128" stroke="#39402E" stroke-width="2"/>
+                    <rect x="86" y="162" width="30" height="46" rx="3" fill="#515843" stroke="#39402E" stroke-width="1.8"/>
+                    <rect x="184" y="162" width="30" height="46" rx="3" fill="#515843" stroke="#39402E" stroke-width="1.8"/>
+                    <line x1="86" y1="176" x2="116" y2="176" stroke="#39402E" stroke-width="1.5"/>
+                    <line x1="184" y1="176" x2="214" y2="176" stroke="#39402E" stroke-width="1.5"/>
+                    <circle cx="150" cy="73" r="3" fill="#C9C3AE"/>`
+          },
+          corduroy: {
+            bg1: "#EFE5D6", bg2: "#DFCFB8", fill: "#8E5236", stroke: "#5F3420", accent: "#D5B895",
+            label: "8-WALE CORDUROY · OVERSHIRT",
+            shape: `<defs><pattern id="cord-ribs" width="6" height="10" patternUnits="userSpaceOnUse"><line x1="2" y1="0" x2="2" y2="10" stroke="#76422A" stroke-width="1.4"/></pattern></defs>
+                    <path d="M104 72 L64 96 L46 216 L76 222 L92 140 L92 284 L208 284 L208 140 L224 222 L254 216 L236 96 L196 72 L176 72 C170 92 130 92 124 72 Z" fill="#8E5236" stroke="#59301D" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M104 72 L64 96 L46 216 L76 222 L92 140 L92 284 L208 284 L208 140 L224 222 L254 216 L236 96 L196 72 L176 72 C170 92 130 92 124 72 Z" fill="url(#cord-ribs)" opacity="0.5"/>
+                    <line x1="150" y1="88" x2="150" y2="284" stroke="#59301D" stroke-width="2"/>
+                    <rect x="108" y="132" width="30" height="32" rx="2" fill="#7D462D" stroke="#59301D" stroke-width="1.6"/>
+                    <rect x="162" y="132" width="30" height="32" rx="2" fill="#7D462D" stroke="#59301D" stroke-width="1.6"/>
+                    <circle cx="150" cy="122" r="3" fill="#DECBB0"/><circle cx="150" cy="162" r="3" fill="#DECBB0"/><circle cx="150" cy="202" r="3" fill="#DECBB0"/><circle cx="150" cy="242" r="3" fill="#DECBB0"/>`
+          },
+          sweatshirt: {
+            bg1: "#E4E8E5", bg2: "#CFD7D1", fill: "#284035", stroke: "#182720", accent: "#E7DFCF",
+            label: "LOOPBACK FLEECE · 1994",
+            shape: `<path d="M100 72 L58 98 L44 218 L74 224 L94 140 L94 274 L206 274 L206 140 L226 224 L256 218 L242 98 L200 72 L176 72 C170 94 130 94 124 72 Z" fill="#284035" stroke="#182720" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M124 72 C132 96 168 96 176 72" fill="none" stroke="#E7DFCF" stroke-width="3.5"/>
+                    <path d="M142 92 L150 106 L158 92 Z" fill="none" stroke="#E7DFCF" stroke-width="1.5"/>
+                    <rect x="94" y="256" width="112" height="18" fill="#1F3229" stroke="#182720" stroke-width="1.5"/>
+                    <text x="150" y="156" text-anchor="middle" font-family="Playfair Display, serif" font-size="18" font-weight="700" letter-spacing="1.4" fill="#E7DFCF">VARSITY</text>
+                    <text x="150" y="172" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="7" letter-spacing="2.4" fill="#B9C4BC">ATHLETIC CLUB</text>`
+          },
+          hoodie: {
+            bg1: "#2A322C", bg2: "#1B211D", fill: "#364038", stroke: "#141915", accent: "#A7B86A",
+            label: "460 GSM · BOXY FIT",
+            shape: `<path d="M110 66 C110 42 190 42 190 66 L204 78 L242 104 L254 222 L222 226 L206 144 L206 276 L94 276 L94 144 L78 226 L46 222 L58 104 L96 78 Z" fill="#3A443C" stroke="#1B211D" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M118 76 C126 106 174 106 182 76" fill="#2A322C" stroke="#1B211D" stroke-width="2"/>
+                    <path d="M112 204 L188 204 L198 250 L102 250 Z" fill="#323B34" stroke="#1B211D" stroke-width="1.8"/>
+                    <line x1="142" y1="92" x2="140" y2="132" stroke="#D7DBC8" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="158" y1="92" x2="160" y2="132" stroke="#D7DBC8" stroke-width="2" stroke-linecap="round"/>
+                    <rect x="94" y="260" width="112" height="16" fill="#2D352F"/>`
+          },
+          cardigan: {
+            bg1: "#F2E9DB", bg2: "#E1D3BE", fill: "#9E532E", stroke: "#693319", accent: "#E6D5B8",
+            label: "CHUNK KNIT · MOHAIR BLEND",
+            shape: `<defs><pattern id="knit-rib" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 Q2 2 4 5 T8 5" fill="none" stroke="#854322" stroke-width="1"/></pattern></defs>
+                    <path d="M106 72 L62 96 L46 220 L76 224 L94 142 L94 282 L206 282 L206 142 L224 224 L254 220 L238 96 L194 72 L176 72 L150 142 L124 72 Z" fill="#A6552E" stroke="#6B3418" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M106 72 L62 96 L46 220 L76 224 L94 142 L94 282 L206 282 L206 142 L224 224 L254 220 L238 96 L194 72 L176 72 L150 142 L124 72 Z" fill="url(#knit-rib)" opacity="0.55"/>
+                    <line x1="150" y1="142" x2="150" y2="282" stroke="#6B3418" stroke-width="2.2"/>
+                    <circle cx="150" cy="168" r="3.5" fill="#2B1C14"/><circle cx="150" cy="204" r="3.5" fill="#2B1C14"/><circle cx="150" cy="240" r="3.5" fill="#2B1C14"/>
+                    <rect x="106" y="210" width="28" height="28" rx="2" fill="none" stroke="#6B3418" stroke-width="1.6"/>
+                    <rect x="166" y="210" width="28" height="28" rx="2" fill="none" stroke="#6B3418" stroke-width="1.6"/>`
+          },
+          trousers: {
+            bg1: "#ECE7DD", bg2: "#D8D0C2", fill: "#46423D", stroke: "#292622", accent: "#B8A992",
+            label: "DOUBLE PLEAT · WOOL TWILL",
+            shape: `<path d="M100 62 L200 62 L212 292 L162 292 L150 146 L138 292 L88 292 Z" fill="#46423D" stroke="#282522" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="100" y="62" width="100" height="16" fill="#3B3732" stroke="#282522" stroke-width="1.6"/>
+                    <line x1="130" y1="78" x2="124" y2="286" stroke="#5A554E" stroke-width="1.6"/>
+                    <line x1="170" y1="78" x2="176" y2="286" stroke="#5A554E" stroke-width="1.6"/>
+                    <line x1="150" y1="78" x2="150" y2="124" stroke="#282522" stroke-width="2"/>
+                    <circle cx="150" cy="70" r="3" fill="#CFC4B2"/>`
+          },
+          windbreaker: {
+            bg1: "#252F29", bg2: "#171D19", fill: "#384A40", stroke: "#141B17", accent: "#D9D6C9",
+            label: "CRINKLE NYLON · 1996",
+            shape: `<path d="M104 70 L58 96 L46 218 L74 222 L92 140 L92 280 L208 280 L208 140 L226 222 L254 218 L242 96 L196 70 L176 60 L124 60 Z" fill="#2E3D35" stroke="#131915" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M62 126 L108 146 L192 146 L238 126 L234 152 L192 168 L108 168 L66 152 Z" fill="#DCD7C8" opacity="0.92"/>
+                    <line x1="150" y1="60" x2="150" y2="280" stroke="#131915" stroke-width="2"/>
+                    <rect x="92" y="266" width="116" height="14" fill="#232E28"/>`
+          },
+          flannel: {
+            bg1: "#302D2A", bg2: "#1E1C1A", fill: "#4E463F", stroke: "#1B1816", accent: "#A7B86A",
+            label: "BRUSHED FLANNEL · RELAXED",
+            shape: `<defs><pattern id="plaid-pat" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#474E42"/><rect x="0" y="9" width="22" height="4" fill="#242921" opacity="0.55"/><rect x="9" y="0" width="4" height="22" fill="#242921" opacity="0.55"/><line x1="0" y1="11" x2="22" y2="11" stroke="#A7B86A" stroke-width="0.9" opacity="0.65"/><line x1="11" y1="0" x2="11" y2="22" stroke="#A7B86A" stroke-width="0.9" opacity="0.65"/></pattern></defs>
+                    <path d="M104 72 L62 96 L48 218 L76 222 L94 140 L94 282 L206 282 L206 140 L224 222 L252 218 L238 96 L196 72 L176 72 C170 92 130 92 124 72 Z" fill="url(#plaid-pat)" stroke="#1A1E18" stroke-width="2.5" stroke-linejoin="round"/>
+                    <line x1="150" y1="88" x2="150" y2="282" stroke="#1E231C" stroke-width="2"/>
+                    <rect x="110" y="132" width="28" height="30" fill="url(#plaid-pat)" stroke="#1A1E18" stroke-width="1.6"/>
+                    <rect x="162" y="132" width="28" height="30" fill="url(#plaid-pat)" stroke="#1A1E18" stroke-width="1.6"/>`
+          },
+          carpenter: {
+            bg1: "#DCE4EE", bg2: "#C2D0E0", fill: "#385675", stroke: "#203347", accent: "#C98D57",
+            label: "SELVEDGE DENIM · STRAIGHT",
+            shape: `<path d="M98 62 L202 62 L214 294 L164 294 L150 144 L136 294 L86 294 Z" fill="#3B5D80" stroke="#1D3145" stroke-width="2.5" stroke-linejoin="round"/>
+                    <rect x="98" y="62" width="104" height="17" fill="#304E6D" stroke="#1D3145" stroke-width="1.5"/>
+                    <line x1="150" y1="79" x2="150" y2="128" stroke="#C98D57" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <path d="M89 164 L118 164 L116 206 L88 206 Z" fill="#325070" stroke="#1D3145" stroke-width="1.6"/>
+                    <path d="M196 154 L212 184" stroke="#C98D57" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="90" y1="282" x2="132" y2="282" stroke="#C98D57" stroke-width="1.6" stroke-dasharray="3 2"/>
+                    <line x1="168" y1="282" x2="210" y2="282" stroke="#C98D57" stroke-width="1.6" stroke-dasharray="3 2"/>`
+          },
+          chore: {
+            bg1: "#E4ECF4", bg2: "#CAD8E7", fill: "#28486B", stroke: "#182D44", accent: "#DFD7C8",
+            label: "FRENCH TWILL · CHORE COAT",
+            shape: `<path d="M104 72 L62 96 L46 218 L76 224 L94 140 L94 282 L206 282 L206 140 L224 224 L254 218 L238 96 L196 72 L176 72 C170 92 130 92 124 72 Z" fill="#2A4A6E" stroke="#172A40" stroke-width="2.5" stroke-linejoin="round"/>
+                    <line x1="150" y1="90" x2="150" y2="282" stroke="#172A40" stroke-width="2"/>
+                    <rect x="108" y="132" width="28" height="30" fill="#244061" stroke="#172A40" stroke-width="1.6"/>
+                    <rect x="104" y="204" width="34" height="40" fill="#244061" stroke="#172A40" stroke-width="1.6"/>
+                    <rect x="162" y="204" width="34" height="40" fill="#244061" stroke="#172A40" stroke-width="1.6"/>
+                    <circle cx="150" cy="118" r="3" fill="#E6DEC8"/><circle cx="150" cy="158" r="3" fill="#E6DEC8"/><circle cx="150" cy="198" r="3" fill="#E6DEC8"/><circle cx="150" cy="238" r="3" fill="#E6DEC8"/>`
+          },
+          cashmere: {
+            bg1: "#EFE5D8", bg2: "#DFCEB9", fill: "#3A322C", stroke: "#221C18", accent: "#B5945B",
+            label: "PURE CASHMERE · ARCHIVE",
+            shape: `<path d="M104 72 L60 96 L46 218 L76 222 L94 140 L94 274 L206 274 L206 140 L224 222 L254 218 L240 96 L196 72 L176 72 C170 94 130 94 124 72 Z" fill="#463D36" stroke="#241E1A" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M124 72 C132 96 168 96 176 72" fill="none" stroke="#2B2420" stroke-width="3"/>
+                    <rect x="94" y="256" width="112" height="18" fill="#3A322C" stroke="#241E1A" stroke-width="1.4"/>
+                    <rect x="134" y="88" width="32" height="10" fill="#F2E9DB" opacity="0.85"/>
+                    <line x1="138" y1="93" x2="162" y2="93" stroke="#846328" stroke-width="1.2"/>`
+          },
+          blazer: {
+            bg1: "#EFE4D4", bg2: "#D8C6AF", fill: "#3B2F27", stroke: "#211914", accent: "#A8874D",
+            label: "VIRGIN WOOL · TAILORED",
+            shape: `<path d="M106 68 L62 94 L46 220 L76 224 L94 140 L92 288 L208 288 L206 140 L224 224 L254 220 L238 94 L194 68 L174 68 L150 154 L126 68 Z" fill="#3B2E26" stroke="#1F1713" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M126 68 L142 132 L120 112 Z" fill="#2F241D" stroke="#1F1713" stroke-width="1.5"/>
+                    <path d="M174 68 L158 132 L180 112 Z" fill="#2F241D" stroke="#1F1713" stroke-width="1.5"/>
+                    <circle cx="140" cy="184" r="3.4" fill="#9E7E42"/><circle cx="160" cy="184" r="3.4" fill="#9E7E42"/>
+                    <circle cx="140" cy="214" r="3.4" fill="#9E7E42"/><circle cx="160" cy="214" r="3.4" fill="#9E7E42"/>
+                    <line x1="108" y1="226" x2="132" y2="226" stroke="#1F1713" stroke-width="2"/>
+                    <line x1="168" y1="226" x2="192" y2="226" stroke="#1F1713" stroke-width="2"/>`
+          }
+        };
+        const s = specs[variant] || specs.tee;
+        const isDark = variant === "hoodie" || variant === "windbreaker" || variant === "flannel";
+        const labelColor = isDark ? "#B7C0B3" : "#6D675D";
+        const shadowColor = isDark ? "rgba(0,0,0,0.45)" : "rgba(32,37,31,0.16)";
+        return `<svg class="garment-art" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${s.label}">
+          <defs>
+            <radialGradient id="g-${variant}" cx="50%" cy="38%" r="72%">
+              <stop offset="0%" stop-color="${s.bg1}" />
+              <stop offset="100%" stop-color="${s.bg2}" />
+            </radialGradient>
+          </defs>
+          <rect width="300" height="400" fill="url(#g-${variant})" />
+          <ellipse cx="150" cy="316" rx="76" ry="12" fill="${shadowColor}" />
+          ${s.shape}
+          <text x="150" y="366" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" letter-spacing="2" fill="${labelColor}">${s.label}</text>
+        </svg>`;
+      }
+
+      /* Accessory SVGs for hero floating orbit */
+      const ACCESSORY_ICONS = {
+        sunglasses: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 18h30M7 18c0 6 3 9 7 9s6-3 6-9M20 18c0 6 2 9 6 9s7-3 7-9"/></svg>`,
+        watch: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="14" y="4" width="12" height="6" rx="2"/><rect x="14" y="30" width="12" height="6" rx="2"/><circle cx="20" cy="20" r="10"/><path d="M20 14v6l4 2"/></svg>`,
+        cap: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22a12 12 0 0 1 24 0v3H8v-3Z"/><path d="M32 23h5c-1 3-3 4-7 4H12"/><circle cx="20" cy="9" r="1.5" fill="currentColor"/></svg>`,
+        sneaker: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 24l4-10 7 4 6-3 13 8v4H5v-3Z"/><line x1="5" y1="24" x2="35" y2="24"/></svg>`,
+        stitch: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20L20 8l12 12-12 12L8 20Z"/><path d="M14 20h12M20 14v12" stroke-dasharray="2 2"/></svg>`,
+        button: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><circle cx="20" cy="20" r="12"/><circle cx="17" cy="17" r="1.4" fill="currentColor"/><circle cx="23" cy="17" r="1.4" fill="currentColor"/><circle cx="17" cy="23" r="1.4" fill="currentColor"/><circle cx="23" cy="23" r="1.4" fill="currentColor"/></svg>`,
+        star: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6l3.2 10.8L34 20l-10.8 3.2L20 34l-3.2-10.8L6 20l10.8-3.2L20 6Z"/></svg>`,
+        hanger: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a3 3 0 1 1 3-3c0 2-3 3-3 5l14 11H6l14-11"/></svg>`
+      };
+
+      /* --------------------------------------------------------------------
+         2. FOUR COLLECTION THEMES (Exact RE:WORN palettes)
+         -------------------------------------------------------------------- */
+      const COLLECTIONS = [
+        {
+          id: "vintage",
+          index: "01",
+          name: "Vintage",
+          featuredTitle: "Vintage Classics",
+          word: "VINTAGE",
+          accentWord: "Uncommon.",
+          countLabel: "Explore 120+ pieces",
+          mood: "One piece. One story.",
+          description: "Timeless leather outerwear, warm wool layers, and nostalgic silhouettes sourced for authentic patina.",
+          image: ASSETS.vintageLeather,
+          heroProductId: "p1",
+          theme: {
+            "--bg-color": "#F2EDE3",
+            "--bg-inner": "#F7F2E9",
+            "--bg-mid": "#ECE3D3",
+            "--bg-outer": "#DCD0BC",
+            "--surface-color": "#E8E0D2",
+            "--card-surface": "#FBF8F3",
+            "--primary-color": "#263D32",
+            "--accent-color": "#B8552E",
+            "--accent-ink": "#FFFDF9",
+            "--text-color": "#20251F",
+            "--muted-color": "#636359",
+            "--line-color": "rgba(32, 37, 31, 0.13)",
+            "--glass-bg": "rgba(242, 237, 227, 0.56)",
+            "--glass-bg-scrolled": "rgba(242, 237, 227, 0.88)",
+            "--glass-border": "rgba(32, 37, 31, 0.14)",
+            "--hero-word-color": "rgba(38, 61, 50, 0.09)",
+            "--shadow-tint": "rgba(32, 37, 31, 0.24)",
+            "--input-bg": "rgba(255, 255, 255, 0.68)"
+          },
+          acc: {
+            tag1: ["Full-Grain", "1990s Patina"],
+            icon1: "sunglasses",
+            icon2: "watch",
+            tag2: ["Grade: Excellent", "1 of 1 Piece"]
+          }
+        },
+        {
+          id: "streetwear",
+          index: "02",
+          name: "Streetwear",
+          featuredTitle: "Streetwear",
+          word: "STREETWEAR",
+          accentWord: "Unfiltered.",
+          countLabel: "Explore 80+ pieces",
+          mood: "Bold cuts. Zero repeats.",
+          description: "Oversized varsity jackets, heavyweight hoodies, and utility cargos curated for urban layering.",
+          image: ASSETS.streetwearVarsity,
+          heroProductId: "p2",
+          theme: {
+            "--bg-color": "#1E2620",
+            "--bg-inner": "#2E3A32",
+            "--bg-mid": "#1F2822",
+            "--bg-outer": "#141A16",
+            "--surface-color": "#222C25",
+            "--card-surface": "#1B231D",
+            "--primary-color": "#A7B86A",
+            "--accent-color": "#A7B86A",
+            "--accent-ink": "#161C17",
+            "--text-color": "#F2EFE7",
+            "--muted-color": "#ACB5A7",
+            "--line-color": "rgba(242, 239, 231, 0.14)",
+            "--glass-bg": "rgba(22, 28, 23, 0.62)",
+            "--glass-bg-scrolled": "rgba(22, 28, 23, 0.90)",
+            "--glass-border": "rgba(242, 239, 231, 0.16)",
+            "--hero-word-color": "rgba(232, 236, 220, 0.08)",
+            "--shadow-tint": "rgba(0, 0, 0, 0.5)",
+            "--input-bg": "rgba(255, 255, 255, 0.07)"
+          },
+          acc: {
+            tag1: ["Wool & Hide", "Heavyweight"],
+            icon1: "sneaker",
+            icon2: "cap",
+            tag2: ["Grade: Like New", "Drop Edition"]
+          }
+        },
+        {
+          id: "denim",
+          index: "03",
+          name: "Denim",
+          featuredTitle: "Denim Archive",
+          word: "DENIM",
+          accentWord: "Effortless.",
+          countLabel: "Explore 60+ pieces",
+          mood: "Broken in. Built to last.",
+          description: "Faded 90s truckers, selvedge washes, and relaxed indigo silhouettes softened naturally over decades.",
+          image: ASSETS.denimJacket,
+          heroProductId: "p3",
+          theme: {
+            "--bg-color": "#CEDAE7",
+            "--bg-inner": "#E4ECF4",
+            "--bg-mid": "#CEDAE7",
+            "--bg-outer": "#B2C4D7",
+            "--surface-color": "#D4E0EC",
+            "--card-surface": "#F3F7FB",
+            "--primary-color": "#23384F",
+            "--accent-color": "#355B82",
+            "--accent-ink": "#F9FBFE",
+            "--text-color": "#1A2633",
+            "--muted-color": "#4E6174",
+            "--line-color": "rgba(26, 38, 51, 0.14)",
+            "--glass-bg": "rgba(218, 228, 238, 0.62)",
+            "--glass-bg-scrolled": "rgba(218, 228, 238, 0.90)",
+            "--glass-border": "rgba(26, 38, 51, 0.14)",
+            "--hero-word-color": "rgba(35, 56, 79, 0.09)",
+            "--shadow-tint": "rgba(26, 38, 51, 0.24)",
+            "--input-bg": "rgba(255, 255, 255, 0.72)"
+          },
+          acc: {
+            tag1: ["14oz Twill", "Copper Hardware"],
+            icon1: "button",
+            icon2: "stitch",
+            tag2: ["Grade: Very Good", "90s Fade"]
+          }
+        },
+        {
+          id: "luxury",
+          index: "04",
+          name: "Luxury Finds",
+          featuredTitle: "Premium Finds",
+          word: "ARCHIVE",
+          accentWord: "Timeless.",
+          countLabel: "Explore 35+ pieces",
+          mood: "Tailored heritage. Quiet poise.",
+          description: "Structured gabardine trenches, fine wool blends, and rare archival tailoring kept in remarkable shape.",
+          image: ASSETS.luxuryTrench,
+          heroProductId: "p9",
+          theme: {
+            "--bg-color": "#E1D2BE",
+            "--bg-inner": "#F1E8DA",
+            "--bg-mid": "#E1D2BE",
+            "--bg-outer": "#C8B49B",
+            "--surface-color": "#E4D7C5",
+            "--card-surface": "#F8F3EB",
+            "--primary-color": "#2C211B",
+            "--accent-color": "#846328",
+            "--accent-ink": "#FFFDF8",
+            "--text-color": "#271E18",
+            "--muted-color": "#645547",
+            "--line-color": "rgba(39, 30, 24, 0.14)",
+            "--glass-bg": "rgba(235, 223, 206, 0.62)",
+            "--glass-bg-scrolled": "rgba(235, 223, 206, 0.90)",
+            "--glass-border": "rgba(39, 30, 24, 0.15)",
+            "--hero-word-color": "rgba(44, 33, 27, 0.088)",
+            "--shadow-tint": "rgba(39, 30, 24, 0.25)",
+            "--input-bg": "rgba(255, 255, 255, 0.68)"
+          },
+          acc: {
+            tag1: ["Wool Gabardine", "Horn Buttons"],
+            icon1: "hanger",
+            icon2: "star",
+            tag2: ["Grade: Like New", "Private Vault"]
+          }
+        }
+      ];
+
+      /* --------------------------------------------------------------------
+         3. SAMPLE INR PRODUCT CATALOG (18 Curated Thrift Outfits)
+         -------------------------------------------------------------------- */
+      const PRODUCTS = [
+        {
+          id: "p1",
+          name: "Vintage Leather Jacket",
+          collection: "vintage",
+          category: "Outerwear",
+          style: "Heritage Bomber",
+          price: 1899,
+          originalPrice: 6499,
+          condition: "Excellent",
+          conditionNote: "Supple natural creases on elbows; brass zip glides smoothly with clean lining.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.vintageLeather,
+          altImage: ASSETS.vintageLeatherFlat,
+          description: "Rich dark espresso leather bomber with lived-in patina, snap welt pockets, and ribbed hem cuffs. Cleaned and conditioned prior to listing.",
+          careNote: "Spot clean only. Store on a wide padded hanger away from direct sunlight."
+        },
+        {
+          id: "p2",
+          name: "Retro Varsity Jacket",
+          collection: "streetwear",
+          category: "Streetwear",
+          style: "Collegiate Oversized",
+          price: 1499,
+          originalPrice: 4999,
+          condition: "Like New",
+          conditionNote: "Crisp brushed wool body and supple cream leather sleeves with virtually zero pilling.",
+          size: "XL",
+          isNew: true,
+          image: ASSETS.streetwearVarsity,
+          altImage: ASSETS.streetwearVarsityFlat,
+          description: "Forest-green boiled wool varsity jacket framed by contrast ivory pebble-grain sleeves, striped knit trim, and matte snap closures.",
+          careNote: "Specialist dry clean recommended."
+        },
+        {
+          id: "p3",
+          name: "90s Oversized Denim",
+          collection: "denim",
+          category: "Denim",
+          style: "Boxy Trucker",
+          price: 999,
+          originalPrice: 3299,
+          condition: "Very Good",
+          conditionNote: "Authentic subtle whiskering along sleeves and cuffs; all antique copper shanks intact.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.denimJacket,
+          altImage: ASSETS.denimJacketFlat,
+          description: "Mid-weight indigo cotton twill trucker with dropped shoulders and twin buttoned flap pockets—softened by genuine decades of wear.",
+          careNote: "Machine wash cold inside out; hang dry."
+        },
+        {
+          id: "p4",
+          name: "Classic Graphic Tee",
+          collection: "vintage",
+          category: "T-Shirts",
+          style: "Archival Print",
+          price: 599,
+          originalPrice: 1799,
+          condition: "Good",
+          conditionNote: "Lightly softened collar and faint vintage fade across the chest print.",
+          size: "M",
+          isNew: false,
+          image: ASSETS.classicGraphicTee,
+          description: "Heavyweight combed cotton tee in warm off-white featuring a restrained single-color editorial frame print.",
+          careNote: "Gentle cold wash. Do not iron directly over print."
+        },
+        {
+          id: "p5",
+          name: "Vintage Cargo Pants",
+          collection: "streetwear",
+          category: "Bottomwear",
+          style: "Utility Relaxed",
+          price: 899,
+          originalPrice: 2899,
+          condition: "Very Good",
+          conditionNote: "Crisp ripstop weave and intact pocket snaps; slight softening along hems.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.cargoPants,
+          description: "Wide-leg olive utility cargos with bellowed side pockets, articulated knees, and subtle contrast waist hardware.",
+          careNote: "Machine wash cold with similar earthy tones."
+        },
+        {
+          id: "p6",
+          name: "Retro Sneakers",
+          collection: "vintage",
+          category: "Footwear",
+          style: "Court Low-Top",
+          price: 1299,
+          originalPrice: 4499,
+          condition: "Excellent",
+          conditionNote: "Sanitized insoles, fresh cotton laces, minimal wear on aged gum outsole.",
+          size: "UK 8",
+          isNew: true,
+          image: ASSETS.retroSneakers,
+          description: "Low-profile 90s court trainers pairing supple ivory leather uppers with muted olive suede overlays and classic gum soles.",
+          careNote: "Brush suede gently when dry; wipe leather with damp cloth."
+        },
+        {
+          id: "p7",
+          name: "Corduroy Overshirt",
+          collection: "vintage",
+          category: "Shirts",
+          style: "Workwear Layer",
+          price: 799,
+          originalPrice: 2499,
+          condition: "Excellent",
+          conditionNote: "Plush intact corduroy ribs throughout shoulders and elbows; horn-style buttons tight.",
+          size: "L",
+          isNew: false,
+          image: ASSETS.corduroyOvershirt,
+          description: "Warm rust-brown 8-wale corduroy overshirt tailored for transitional layering over heavyweight tees or knits.",
+          careNote: "Wash cold inside out on delicate cycle."
+        },
+        {
+          id: "p8",
+          name: "Classic Sports Sweatshirt",
+          collection: "denim",
+          category: "Sweatshirts",
+          style: "Athletic Crewneck",
+          price: 1099,
+          originalPrice: 3199,
+          condition: "Very Good",
+          conditionNote: "Dense loopback cotton interior; clean neckline with subtle vintage character.",
+          size: "M",
+          isNew: false,
+          image: ASSETS.sportsSweatshirt,
+          description: "Deep pine athletic crewneck with V-gusset collar stitching, soft cream lettering, and structured ribbed waistband.",
+          careNote: "Cold wash; reshape and dry flat."
+        },
+        {
+          id: "p9",
+          name: "Tailored Wool Trench",
+          collection: "luxury",
+          category: "Outerwear",
+          style: "Heritage Coat",
+          price: 2499,
+          originalPrice: 12999,
+          condition: "Like New",
+          conditionNote: "Immaculate drape, original waist belt and cuff buckles complete.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.luxuryTrench,
+          altImage: ASSETS.luxuryTrenchFlat,
+          description: "Double-breasted warm camel wool-gabardine trench with sculpted lapels, dark horn buttons, and generous storm-flap detailing.",
+          careNote: "Dry clean only; steam lightly to refresh drape."
+        },
+        {
+          id: "p10",
+          name: "Heavyweight Boxy Hoodie",
+          collection: "streetwear",
+          category: "Streetwear",
+          style: "Minimalist Fleece",
+          price: 1199,
+          originalPrice: 3699,
+          condition: "Excellent",
+          conditionNote: "Thick 460 GSM charcoal-forest fleece holds structured hood silhouette cleanly.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.boxyHoodie,
+          description: "Boxy drop-shoulder hoodie with double-lined hood, kangaroo pocket, and understated bone drawstrings.",
+          careNote: "Wash cold inside out; avoid tumble drying."
+        },
+        {
+          id: "p11",
+          name: "Rust Knit Cardigan",
+          collection: "vintage",
+          category: "Knitwear",
+          style: "Relaxed Fisherman",
+          price: 1199,
+          originalPrice: 3899,
+          condition: "Excellent",
+          conditionNote: "Full lofty stitch structure with all tortoise buttons firmly stitched.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.rustCardigan,
+          description: "Chunky ribbed cardigan in warm terracotta-rust mohair blend featuring twin patch pockets and effortless drape.",
+          careNote: "Hand wash cold; dry flat on towel."
+        },
+        {
+          id: "p12",
+          name: "Pleated Wool Trousers",
+          collection: "vintage",
+          category: "Bottomwear",
+          style: "Tailored Vintage",
+          price: 949,
+          originalPrice: 3499,
+          condition: "Very Good",
+          conditionNote: "Sharp pressed double pleats and clean inner waistband curtain.",
+          size: "32",
+          isNew: false,
+          image: ASSETS.pleatedTrousers,
+          description: "High-waisted taupe-charcoal wool trousers cut with classic double pleats and a gentle relaxed taper.",
+          careNote: "Dry clean recommended; steam vertically."
+        },
+        {
+          id: "p13",
+          name: "90s Track Windbreaker",
+          collection: "streetwear",
+          category: "Outerwear",
+          style: "Colorblock Shell",
+          price: 1299,
+          originalPrice: 4199,
+          condition: "Like New",
+          conditionNote: "Crisp matte crinkle nylon with responsive elastic cuffs and smooth full zip.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.trackWindbreaker,
+          description: "Forest-green archival shell windbreaker accented by a stark cream chevron stripe and breathable mesh lining.",
+          careNote: "Cold gentle wash; line dry."
+        },
+        {
+          id: "p14",
+          name: "Skate Flannel Overshirt",
+          collection: "streetwear",
+          category: "Shirts",
+          style: "Brushed Plaid",
+          price: 849,
+          originalPrice: 2699,
+          condition: "Very Good",
+          conditionNote: "Soft brushed surface with authentic faded olive-charcoal check pattern.",
+          size: "XL",
+          isNew: false,
+          image: ASSETS.skateFlannel,
+          description: "Roomy heavyweight flannel overshirt in muted pine and olive check built for throwing over hoodies or tees.",
+          careNote: "Machine wash cold; tumble dry low."
+        },
+        {
+          id: "p15",
+          name: "Selvedge Carpenter Jeans",
+          collection: "denim",
+          category: "Denim",
+          style: "Utility Straight",
+          price: 1249,
+          originalPrice: 4299,
+          condition: "Excellent",
+          conditionNote: "Intact contrast topstitching, tool pocket, and classic hammer loop.",
+          size: "32",
+          isNew: true,
+          image: ASSETS.carpenterJeans,
+          description: "Straight-cut mid-indigo workwear jeans finished with copper rivet reinforcement and subtle tan contrast seams.",
+          careNote: "Wash infrequently in cold water to preserve dye depth."
+        },
+        {
+          id: "p16",
+          name: "French Twill Chore Coat",
+          collection: "denim",
+          category: "Outerwear",
+          style: "Workwear Archive",
+          price: 1399,
+          originalPrice: 4799,
+          condition: "Like New",
+          conditionNote: "Structured dense cotton twill with crisp pocket corners and original horn buttons.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.choreCoat,
+          description: "Classic deep-cobalt utility chore jacket with three generous patch pockets designed for everyday layering.",
+          careNote: "Cold machine wash inside out."
+        },
+        {
+          id: "p17",
+          name: "Charcoal Cashmere Crewneck",
+          collection: "luxury",
+          category: "Knitwear",
+          style: "Minimalist Knit",
+          price: 2199,
+          originalPrice: 9499,
+          condition: "Like New",
+          conditionNote: "Cloud-soft brushed hand feel with zero moth holes or stretched cuffs.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.cashmereCrewneck,
+          description: "Fine-gauge espresso-charcoal cashmere sweater knitted with understated ribbed trims and refined shoulder line.",
+          careNote: "Hand wash in cool water with wool soap; dry flat."
+        },
+        {
+          id: "p18",
+          name: "Double-Breasted Wool Blazer",
+          collection: "luxury",
+          category: "Outerwear",
+          style: "Heritage Tailoring",
+          price: 2799,
+          originalPrice: 13999,
+          condition: "Excellent",
+          conditionNote: "Structured peak lapels, intact silk-blend lining, and brushed brass-tone buttons.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.woolBlazer,
+          description: "Architectural dark-espresso virgin wool double-breasted blazer offering crisp shoulder structure and timeless silhouette.",
+          careNote: "Specialist dry clean only."
+        },
+        {
+          id: "p19",
+          name: "Noir Leather & Tie Look",
+          collection: "streetwear",
+          category: "Outerwear",
+          style: "Neo-Tailored Street",
+          price: 2199,
+          originalPrice: 7499,
+          condition: "Excellent",
+          conditionNote: "Supple matte black grain leather with clean chest zippers and sharp structured collar.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.outfitBlackLeatherTie,
+          mediaFit: "cutout",
+          description: "Curated black zip leather jacket styled effortlessly over a crisp white shirt, slim tie, silver chain bracelet, and wide-leg charcoal pleated trousers.",
+          careNote: "Condition leather yearly; dry clean tailored trousers."
+        },
+        {
+          id: "p20",
+          name: "Oxblood Leather Jacket Set",
+          collection: "vintage",
+          category: "Outerwear",
+          style: "Minimalist Heritage",
+          price: 2299,
+          originalPrice: 7999,
+          condition: "Like New",
+          conditionNote: "Deep burgundy finish with crisp sheen and zero scuff marks along seams or cuffs.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.outfitOxbloodLeather,
+          mediaFit: "cutout",
+          description: "Rich oxblood collar leather jacket paired with sleek black knitwear, dark belt, and flared tailored trousers for a sharp evening silhouette.",
+          careNote: "Wipe gently with a soft dry cloth; keep on shaped hanger."
+        },
+        {
+          id: "p21",
+          name: "Cream Blouson Street Set",
+          collection: "streetwear",
+          category: "Outerwear",
+          style: "Boxy Minimalist",
+          price: 1799,
+          originalPrice: 5499,
+          condition: "Like New",
+          conditionNote: "Clean cream wool-blend shell with smooth zip track and crisp structured shoulders.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.outfitCreamBlouson,
+          mediaFit: "cutout",
+          description: "Cropped ivory zip blouson contrasting sharply against dark relaxed denim, ribbed tank, western studded belt, and slim sunglasses.",
+          careNote: "Dry clean only to preserve crisp ivory tone."
+        },
+        {
+          id: "p22",
+          name: "Slate Knit Vest Preppy Set",
+          collection: "vintage",
+          category: "Knitwear",
+          style: "Collegiate Archive",
+          price: 1399,
+          originalPrice: 3999,
+          condition: "Excellent",
+          conditionNote: "Intact striped V-neck rib trim with soft brushed knit body and zero snagging.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.outfitBlueVestPreppy,
+          mediaFit: "cutout",
+          description: "Powder-blue cricket sweater vest layered over a crisp white oxford shirt, wide black pleated trousers, chunky loafers, and retro sunglasses.",
+          careNote: "Hand wash cold and reshape flat to dry."
+        },
+        {
+          id: "p23",
+          name: "Cable Quarter-Zip & Denim",
+          collection: "denim",
+          category: "Knitwear",
+          style: "Ivy Streetwear",
+          price: 1699,
+          originalPrice: 5699,
+          condition: "Like New",
+          conditionNote: "Raised cable knit texture crisp throughout; washed charcoal wide jeans show authentic fade.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.outfitCableQuarterZip,
+          mediaFit: "cutout",
+          description: "Cream cable-knit quarter-zip pullover paired neatly over shirt-and-tie tailoring with relaxed charcoal wide-leg denim and leather boots.",
+          careNote: "Wash knit cold separately; hang dry denim inside out."
+        },
+        {
+          id: "p24",
+          name: "Espresso Pinstripe Set",
+          collection: "luxury",
+          category: "Shirts",
+          style: "Quiet Tailoring",
+          price: 1899,
+          originalPrice: 6299,
+          condition: "Excellent",
+          conditionNote: "Fine pinstripe cotton weave freshly pressed with matching black wide-pleat trousers.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.outfitEspressoPinstripe,
+          mediaFit: "cutout",
+          description: "Chocolate brown pinstripe button-down tucked cleanly into wide black tailored trousers for a sleek monochrome smart-casual edit.",
+          careNote: "Cold gentle wash; steam lightly."
+        },
+        {
+          id: "p25",
+          name: "Gothic Moto & Cross-Chain Set",
+          collection: "streetwear",
+          category: "Outerwear",
+          style: "Gothic Streetwear",
+          price: 2899,
+          originalPrice: 9999,
+          condition: "Excellent",
+          conditionNote: "Distressed full-grain biker leather, intact hardware, studded crossbody bag, and heavy combat sole.",
+          size: "L",
+          isNew: true,
+          image: ASSETS.outfitGothicMoto,
+          mediaFit: "cutout",
+          description: "Complete archival biker look featuring a belted leather moto jacket, layered silver cross necklace, strapped cargo pants, chunky boots, studded messenger bag, rings, and slim shades.",
+          careNote: "Condition leather yearly; store silver chains dry in a pouch."
+        },
+        {
+          id: "p26",
+          name: "Botanical Embroidered Jacket",
+          collection: "luxury",
+          category: "Outerwear",
+          style: "Festive Couture",
+          price: 2999,
+          originalPrice: 10999,
+          condition: "Excellent",
+          conditionNote: "Detailed multicolor floral threadwork crisp along sleeves, front placket, and stand collar.",
+          size: "M",
+          isNew: true,
+          image: ASSETS.outfitFloralBandhgala,
+          mediaFit: "cutout",
+          description: "Jet-black embroidered bandhgala jacket with subtle rose and gold botanical motifs layered over relaxed dark silhouettes.",
+          careNote: "Dry clean only; store in breathable garment bag."
+        },
+        {
+          id: "p28",
+          name: "Classic Tank Dress Watch",
+          collection: "accessories",
+          category: "Accessories",
+          style: "Vintage Dress",
+          price: 1599,
+          originalPrice: 5499,
+          condition: "Excellent",
+          conditionNote: "Clean rectangular crystal, crisp Roman numeral dial, and supple black leather strap.",
+          size: "One Size",
+          isNew: true,
+          image: ASSETS.accTankWatch,
+          mediaFit: "cutout",
+          description: "Timeless silver-toned rectangular dress watch with black croc-embossed leather strap—pairs effortlessly with tailored or street looks.",
+          careNote: "Avoid water submersion; wipe case with microfiber cloth."
+        },
+        {
+          id: "p29",
+          name: "Curated 9-Jacket Archive Vault",
+          collection: "streetwear",
+          category: "Streetwear",
+          style: "Collector Capsule",
+          price: 1599,
+          originalPrice: 4999,
+          condition: "Very Good",
+          conditionNote: "Reference archive sheet showcasing moto, racing, clasp, western varsity, and military finds.",
+          size: "M–XL",
+          isNew: true,
+          image: ASSETS.archiveNineJackets,
+          mediaFit: "cutout",
+          description: "Hand-picked vintage outerwear lineup featuring fireman-clasp work jackets, zip leather motos, colorblock varsity, and racing shells.",
+          careNote: "Individual care instructions depend on selected jacket fabric."
+        }
+      ];
+
+      const MOCK_ORDERS = [
+        {
+          id: "RW-2041",
+          date: "14 Nov 2026",
+          status: "Sample · Delivered",
+          items: "Vintage Leather Jacket (L)",
+          total: 1899
+        },
+        {
+          id: "RW-1988",
+          date: "02 Oct 2026",
+          status: "Sample · Delivered",
+          items: "90s Oversized Denim (L), Classic Graphic Tee (M)",
+          total: 1598
+        }
+      ];
+
+      const INFO_PAGES = {
+        contact: {
+          title: "Contact RE:WORN",
+          html: `<p>Questions about garment measurements, fabric feel, or sizing? Our studio team responds Monday through Saturday.</p>
+                 <p><strong>Email:</strong> archive@reworn.example<br><strong>Studio:</strong> Indiranagar, Bengaluru (prototype address)</p>
+                 <p class="prototype-notice">This is a self-contained demo storefront; email addresses are illustrative.</p>`
+        },
+        shipping: {
+          title: "Shipping & Returns",
+          html: `<p>Because every thrift piece is one-of-one, garments are steam-sanitized, inspected against our four condition tiers, and wrapped in recyclable kraft paper.</p>
+                 <p>Illustrative policy: dispatch within 48 hours across India, with 7-day exchanges for unstated flaws.</p>
+                 <p class="prototype-notice">No live orders or payments are processed in this prototype.</p>`
+        },
+        privacy: {
+          title: "Privacy Policy",
+          html: `<p>This prototype runs strictly in your browser. Your shopping bag, wishlist, newsletter confirmation, and optional profile preferences are stored only in local storage on your device.</p>
+                 <p>No personal data is transmitted to a remote server.</p>`
+        },
+        instagram: {
+          title: "Instagram — @reworn.archive",
+          html: `<p>Editorial lookbooks, weekly rack previews, and styling notes from our community of vintage collectors.</p>
+                 <p class="prototype-notice">Social handles are fictional placeholders for this RE:WORN brand concept.</p>`
+        },
+        pinterest: {
+          title: "Pinterest — RE:WORN Boards",
+          html: `<p>Reference archives covering 90s selvedge denim fades, heritage outerwear silhouettes, and tonal neutral layering.</p>
+                 <p class="prototype-notice">Social handles are fictional placeholders for this RE:WORN brand concept.</p>`
+        }
+      };
+
+      /* --------------------------------------------------------------------
+         4. STATE & LOCALSTORAGE HELPERS
+         -------------------------------------------------------------------- */
+      const STORAGE_KEYS = {
+        cart: "reworn_cart_v1",
+        wishlist: "reworn_wishlist_v1",
+        profile: "reworn_profile_v1",
+        newsletter: "reworn_newsletter_v1"
+      };
+
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // Safe noop if storage disabled
+        }
+      }
+
+      const state = {
+        activeCollection: "streetwear",
+        isTransitioning: false,
+        filterCollection: "all",
+        filterCategory: "all",
+        cart: readStorage(STORAGE_KEYS.cart, []),
+        wishlist: readStorage(STORAGE_KEYS.wishlist, []),
+        profile: readStorage(STORAGE_KEYS.profile, {
+          name: "",
+          email: "",
+          preferredSize: "M",
+          city: ""
+        })
+      };
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+      function formatINR(num) {
+        return "₹" + Number(num).toLocaleString("en-IN");
+      }
+
+      function calcDiscount(price, original) {
+        if (!original || original <= price) return 0;
+        return Math.round(((original - price) / original) * 100);
+      }
+
+      function renderProductMedia(product, lazy = true) {
+        if (product.image) {
+          const fitClass = product.mediaFit === "cutout"
+            ? ' class="media-cutout"'
+            : product.mediaFit === "contain"
+              ? ' class="media-contain"'
+              : "";
+          return `<img src="${product.image}"${fitClass} alt="${escapeHtml(product.name)}" ${lazy ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" />`;
+        }
+        return buildGarmentSVG(product.svgVariant);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[m]);
+      }
+
+      function getProduct(id) {
+        return PRODUCTS.find((p) => p.id === id);
+      }
+
+      function getCollection(id) {
+        return COLLECTIONS.find((c) => c.id === id) || COLLECTIONS[0];
+      }
+
+      /* --------------------------------------------------------------------
+         5. TOAST NOTIFICATIONS
+         -------------------------------------------------------------------- */
+      const toastContainer = document.getElementById("toast-container");
+
+      function showToast(message) {
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = message;
+        toastContainer.appendChild(el);
+        if (window.gsap && !prefersReducedMotion) {
+          gsap.fromTo(el, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" });
+          gsap.to(el, {
+            y: -10, opacity: 0, duration: 0.25, delay: 2.3, ease: "power2.in",
+            onComplete: () => el.remove()
+          });
+        } else {
+          setTimeout(() => el.remove(), 2400);
+        }
+      }
+
+      /* --------------------------------------------------------------------
+         6. PRELOAD HERO ASSETS
+         -------------------------------------------------------------------- */
+      COLLECTIONS.forEach((col) => {
+        const img = new Image();
+        img.src = col.image;
+      });
+
+      /* --------------------------------------------------------------------
+         7. RENDER STATIC / DATA-DRIVEN SECTIONS
+         -------------------------------------------------------------------- */
+      function renderHeroCarousel() {
+        const el = document.getElementById("collection-carousel");
+        el.innerHTML = COLLECTIONS.map((col) => `
+          <button
+            type="button"
+            class="collection-card ${col.id === state.activeCollection ? "active" : ""}"
+            data-collection="${col.id}"
+            role="tab"
+            aria-selected="${col.id === state.activeCollection}"
+          >
+            <div class="collection-thumb">
+              <img src="${col.image}" alt="${col.name} collection" referrerpolicy="no-referrer" />
+            </div>
+            <div class="collection-info">
+              <span class="collection-name">${col.name}</span>
+              <span class="collection-count">${col.countLabel}</span>
+            </div>
+            <span class="collection-arrow" aria-hidden="true">↗</span>
+          </button>
+        `).join("");
+
+        el.querySelectorAll(".collection-card").forEach((btn) => {
+          btn.addEventListener("click", () => switchCollection(btn.dataset.collection));
+        });
+      }
+
+      function setHeroAccessories(col) {
+        document.getElementById("acc-1-title").textContent = col.acc.tag1[0];
+        document.getElementById("acc-1-sub").textContent = col.acc.tag1[1];
+        document.getElementById("acc-slot-2").innerHTML = ACCESSORY_ICONS[col.acc.icon1] || ACCESSORY_ICONS.watch;
+        document.getElementById("acc-slot-3").innerHTML = ACCESSORY_ICONS[col.acc.icon2] || ACCESSORY_ICONS.star;
+        document.getElementById("acc-4-title").textContent = col.acc.tag2[0];
+        document.getElementById("acc-4-sub").textContent = col.acc.tag2[1];
+      }
+
+      function renderFeaturedCollections() {
+        const grid = document.getElementById("featured-grid");
+        grid.innerHTML = COLLECTIONS.map((col) => `
+          <button type="button" class="featured-card reveal" data-featured="${col.id}">
+            <img src="${col.image}" alt="${col.featuredTitle}" loading="lazy" referrerpolicy="no-referrer" />
+            <div class="featured-scrim">
+              <span class="featured-kicker">${col.index} · ${col.countLabel.replace("Explore ", "")}</span>
+              <h3 class="featured-title">${col.featuredTitle}</h3>
+              <p class="featured-desc">${col.description}</p>
+              <span class="featured-cta">Explore Collection ↗</span>
+            </div>
+          </button>
+        `).join("");
+
+        grid.querySelectorAll(".featured-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            const id = card.dataset.featured;
+            applyCollectionFilter(id);
+            switchCollection(id);
+            document.getElementById("explore").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+          });
+        });
+      }
+
+      function renderProducts() {
+        const grid = document.getElementById("product-grid");
+        const filtered = PRODUCTS.filter((p) => {
+          const matchCol = state.filterCollection === "all" || p.collection === state.filterCollection;
+          const matchCat = state.filterCategory === "all" || p.category === state.filterCategory;
+          return matchCol && matchCat;
+        });
+
+        document.getElementById("result-count").textContent =
+          `${filtered.length} ${filtered.length === 1 ? "piece" : "pieces"}`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="empty-grid-state">
+              <h3>No pieces match that combination yet.</h3>
+              <p style="margin-bottom:1.1rem;">Try resetting the collection or category filter to browse the full archive.</p>
+              <button type="button" class="secondary-btn" id="reset-filters-btn">Show All Finds</button>
+            </div>
+          `;
+          document.getElementById("reset-filters-btn").addEventListener("click", () => {
+            state.filterCollection = "all";
+            state.filterCategory = "all";
+            document.getElementById("category-select").value = "all";
+            syncFilterTabs();
+            renderProducts();
+          });
+          return;
+        }
+
+        grid.innerHTML = filtered.map((p) => {
+          const saved = state.wishlist.includes(p.id);
+          const discount = calcDiscount(p.price, p.originalPrice);
+          return `
+            <article class="product-card">
+              <div class="product-media" data-inspect="${p.id}">
+                ${discount > 0 ? `<span class="product-discount-note">-${discount}%</span>` : ""}
+                <button
+                  type="button"
+                  class="wishlist-toggle ${saved ? "saved" : ""}"
+                  data-wishlist="${p.id}"
+                  aria-label="${saved ? "Remove from wishlist" : "Save to wishlist"}"
+                  aria-pressed="${saved}"
+                >
+                  <svg viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <path d="M12 20.5s-7-4.4-9.2-8.8C1.2 8.5 3.1 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.7 0 5.6 3.5 4 6.7-2.2 4.4-9.2 8.8-9.2 8.8Z"/>
+                  </svg>
+                </button>
+                ${renderProductMedia(p)}
+              </div>
+              <div class="product-body">
+                <div class="product-meta-line">
+                  <span>${escapeHtml(p.category)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>${escapeHtml(p.condition)}</span>
+                </div>
+                <h3 class="product-name" data-inspect="${p.id}">${escapeHtml(p.name)}</h3>
+                <div class="product-price-row">
+                  <span class="price-now">${formatINR(p.price)}</span>
+                  ${p.originalPrice ? `<span class="price-old">${formatINR(p.originalPrice)}</span>` : ""}
+                  <span class="product-size">Size ${escapeHtml(p.size)}</span>
+                </div>
+                <button type="button" class="add-bag-btn" data-add-bag="${p.id}">Add to Bag</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-inspect]").forEach((el) => {
+          el.addEventListener("click", () => openProductModal(el.dataset.inspect));
+        });
+        grid.querySelectorAll("[data-wishlist]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleWishlist(btn.dataset.wishlist);
+          });
+        });
+        grid.querySelectorAll("[data-add-bag]").forEach((btn) => {
+          btn.addEventListener("click", () => addToCart(btn.dataset.addBag));
+        });
+      }
+
+      function renderArchiveCarousel() {
+        const track = document.getElementById("archive-track");
+        const recent = PRODUCTS.filter((p) => p.isNew);
+        track.innerHTML = recent.map((p) => `
+          <article class="archive-card" data-inspect="${p.id}" tabindex="0" role="button" aria-label="View ${escapeHtml(p.name)}">
+            <div class="archive-card-media">${renderProductMedia(p)}</div>
+            <div class="archive-card-info">
+              <span class="archive-new-label">New Arrival</span>
+              <h3>${escapeHtml(p.name)}</h3>
+              <div class="archive-card-bottom">
+                <strong>${formatINR(p.price)}</strong>
+                <span>${escapeHtml(p.condition)} · ${escapeHtml(p.size)}</span>
+              </div>
+            </div>
+          </article>
+        `).join("");
+
+        track.querySelectorAll(".archive-card").forEach((card) => {
+          const open = () => openProductModal(card.dataset.inspect);
+          card.addEventListener("click", open);
+          card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              open();
+            }
+          });
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         8. CHOREOGRAPHED COLLECTION SWITCHING (GSAP TIMELINE)
+         -------------------------------------------------------------------- */
+      function applyThemeVarsImmediate(themeObj) {
+        const root = document.documentElement;
+        Object.entries(themeObj).forEach(([k, v]) => root.style.setProperty(k, v));
+      }
+
+      function updateHeroCopy(col) {
+        const prod = getProduct(col.heroProductId);
+        document.getElementById("hero-accent-word").textContent = col.accentWord;
+        document.getElementById("hero-copy").textContent = col.description;
+        document.getElementById("hero-counter").textContent = `${col.index} / 04`;
+        document.getElementById("hero-mood").textContent = col.mood;
+        document.getElementById("hero-inspect-btn").textContent = prod.name;
+        document.getElementById("hero-piece-price").textContent = formatINR(prod.price);
+        document.getElementById("hero-piece-cond").textContent = prod.condition;
+
+        document.querySelectorAll(".collection-card").forEach((btn) => {
+          const active = btn.dataset.collection === col.id;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+      }
+
+      function switchCollection(collectionId) {
+        if (collectionId === state.activeCollection || state.isTransitioning) return;
+        const target = getCollection(collectionId);
+        const prod = getProduct(target.heroProductId);
+        const bgWord = document.getElementById("hero-bg-word");
+        const imgEl = document.getElementById("hero-product-img");
+        const card3d = document.getElementById("garment-card-3d");
+        const accs = document.querySelectorAll(".float-accessory");
+
+        state.isTransitioning = true;
+        state.activeCollection = collectionId;
+        resetStage3D();
+
+        if (!window.gsap || prefersReducedMotion) {
+          applyThemeVarsImmediate(target.theme);
+          bgWord.textContent = target.word;
+          imgEl.src = target.image;
+          imgEl.alt = prod.name;
+          setHeroAccessories(target);
+          updateHeroCopy(target);
+          state.isTransitioning = false;
+          return;
+        }
+
+        const tl = gsap.timeline({
+          onComplete: () => {
+            state.isTransitioning = false;
+          }
+        });
+
+        // 1. Background palette morph
+        tl.to(document.documentElement, {
+          ...target.theme,
+          duration: 1.05,
+          ease: "power2.inOut"
+        }, 0);
+
+        // 2. Accessories collapse inward
+        tl.to(accs, {
+          x: 0,
+          y: 0,
+          scale: 0.45,
+          opacity: 0,
+          duration: 0.34,
+          stagger: 0.03,
+          ease: "power2.in"
+        }, 0);
+
+        // 3. Background typography recede + fade
+        tl.to(bgWord, {
+          scale: 0.88,
+          opacity: 0,
+          y: -14,
+          duration: 0.34,
+          ease: "power2.in"
+        }, 0.04);
+
+        // 4. Central garment spin / scale / motion blur
+        tl.to(card3d, {
+          rotateY: "+=180",
+          scale: 0.82,
+          filter: "blur(6px)",
+          duration: 0.42,
+          ease: "power2.in",
+          onComplete: () => {
+            imgEl.src = target.image;
+            imgEl.alt = prod.name;
+            bgWord.textContent = target.word;
+            setHeroAccessories(target);
+            updateHeroCopy(target);
+            // If optional GLB exists in ASSETS, reveal model-viewer
+            const mv = document.getElementById("product-model");
+            if (ASSETS.glb[target.id]) {
+              mv.setAttribute("src", ASSETS.glb[target.id]);
+              mv.style.display = "block";
+              imgEl.style.opacity = "0";
+            } else {
+              mv.style.display = "none";
+              imgEl.style.opacity = "1";
+            }
+            gsap.set(card3d, { rotateY: -180 });
+          }
+        }, 0);
+
+        // 5. Return garment cleanly to full presence (completes 360 rotation)
+        tl.to(card3d, {
+          rotateY: 0,
+          scale: 1,
+          filter: "blur(0px)",
+          duration: 0.56,
+          ease: "power3.out"
+        }, 0.42);
+
+        // 6. New word enters in sync
+        tl.fromTo(bgWord,
+          { scale: 1.09, opacity: 0, y: 18 },
+          { scale: 1, opacity: 1, y: 0, duration: 0.62, ease: "power3.out" },
+          0.44
+        );
+
+        // 7. New accessories expand outward
+        tl.to(accs, {
+          scale: 1,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.05,
+          ease: "power3.out"
+        }, 0.48);
+      }
+
+      /* --------------------------------------------------------------------
+         9. CART, WISHLIST, ACCOUNT & HEADER COUNTERS
+         -------------------------------------------------------------------- */
+      function updateBadges() {
+        const cartTotalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+        document.getElementById("cart-count").textContent = String(cartTotalQty);
+
+        const wBadge = document.getElementById("wishlist-count");
+        wBadge.textContent = String(state.wishlist.length);
+        wBadge.classList.toggle("empty", state.wishlist.length === 0);
+      }
+
+      function addToCart(productId) {
+        const product = getProduct(productId);
+        if (!product) return;
+        const existing = state.cart.find((item) => item.id === productId);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          state.cart.push({ id: productId, qty: 1 });
+        }
+        writeStorage(STORAGE_KEYS.cart, state.cart);
+        updateBadges();
+        renderBagDrawer();
+        showToast(`${product.name} added to bag`);
+      }
+
+      function updateCartQty(productId, delta) {
+        const item = state.cart.find((i) => i.id === productId);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) {
+          state.cart = state.cart.filter((i) => i.id !== productId);
+        }
+        writeStorage(STORAGE_KEYS.cart, state.cart);
+        updateBadges();
+        renderBagDrawer();
+      }
+
+      function removeFromCart(productId) {
+        state.cart = state.cart.filter((i) => i.id !== productId);
+        writeStorage(STORAGE_KEYS.cart, state.cart);
+        updateBadges();
+        renderBagDrawer();
+      }
+
+      function toggleWishlist(productId) {
+        const product = getProduct(productId);
+        if (!product) return;
+        const exists = state.wishlist.includes(productId);
+        if (exists) {
+          state.wishlist = state.wishlist.filter((id) => id !== productId);
+          showToast(`Removed from saved finds`);
+        } else {
+          state.wishlist.push(productId);
+          showToast(`${product.name} saved to wishlist`);
+        }
+        writeStorage(STORAGE_KEYS.wishlist, state.wishlist);
+        updateBadges();
+        renderProducts();
+        renderWishlistDrawer();
+      }
+
+      function renderBagDrawer() {
+        const body = document.getElementById("bag-items-container");
+        if (!state.cart.length) {
+          body.innerHTML = `
+            <div style="text-align:center;padding:3rem 1rem;color:var(--muted-color);">
+              <p style="font-family:var(--font-heading);font-size:1.35rem;color:var(--text-color);margin-bottom:0.4rem;">Your bag is empty.</p>
+              <p style="font-size:0.88rem;margin-bottom:1.25rem;">Each piece is one-of-one—explore the archive to add a find.</p>
+              <button type="button" class="primary-btn" id="empty-bag-explore">Browse Finds</button>
+            </div>
+          `;
+          document.getElementById("bag-subtotal").textContent = "₹0";
+          document.getElementById("empty-bag-explore").addEventListener("click", () => {
+            closeAllOverlays();
+            document.getElementById("explore").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+          });
+          return;
+        }
+
+        let subtotal = 0;
+        body.innerHTML = state.cart.map((entry) => {
+          const p = getProduct(entry.id);
+          if (!p) return "";
+          subtotal += p.price * entry.qty;
+          return `
+            <div class="drawer-item">
+              <div class="drawer-item-media">${renderProductMedia(p, false)}</div>
+              <div class="drawer-item-info">
+                <h4>${escapeHtml(p.name)}</h4>
+                <span class="drawer-item-meta">Size ${escapeHtml(p.size)} · ${escapeHtml(p.condition)}</span>
+                <strong class="tabular" style="font-size:0.95rem;">${formatINR(p.price * entry.qty)}</strong>
+                <div class="drawer-item-actions">
+                  <div class="qty-stepper">
+                    <button type="button" data-qty-dec="${p.id}" aria-label="Decrease quantity">−</button>
+                    <span>${entry.qty}</span>
+                    <button type="button" data-qty-inc="${p.id}" aria-label="Increase quantity">+</button>
+                  </div>
+                  <button type="button" class="text-action-btn" data-remove-bag="${p.id}">Remove</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        document.getElementById("bag-subtotal").textContent = formatINR(subtotal);
+        body.querySelectorAll("[data-qty-dec]").forEach((b) => b.addEventListener("click", () => updateCartQty(b.dataset.qtyDec, -1)));
+        body.querySelectorAll("[data-qty-inc]").forEach((b) => b.addEventListener("click", () => updateCartQty(b.dataset.qtyInc, 1)));
+        body.querySelectorAll("[data-remove-bag]").forEach((b) => b.addEventListener("click", () => removeFromCart(b.dataset.removeBag)));
+      }
+
+      function renderWishlistDrawer() {
+        const body = document.getElementById("wishlist-items-container");
+        if (!state.wishlist.length) {
+          body.innerHTML = `
+            <div style="text-align:center;padding:3rem 1rem;color:var(--muted-color);">
+              <p style="font-family:var(--font-heading);font-size:1.35rem;color:var(--text-color);margin-bottom:0.4rem;">No saved finds yet.</p>
+              <p style="font-size:0.88rem;">Tap the heart icon on any piece to keep it here for later.</p>
+            </div>
+          `;
+          return;
+        }
+
+        body.innerHTML = state.wishlist.map((id) => {
+          const p = getProduct(id);
+          if (!p) return "";
+          return `
+            <div class="drawer-item">
+              <div class="drawer-item-media">${renderProductMedia(p, false)}</div>
+              <div class="drawer-item-info">
+                <h4>${escapeHtml(p.name)}</h4>
+                <span class="drawer-item-meta">${escapeHtml(p.condition)} · Size ${escapeHtml(p.size)}</span>
+                <strong class="tabular" style="font-size:0.95rem;">${formatINR(p.price)}</strong>
+                <div class="drawer-item-actions">
+                  <button type="button" class="text-action-btn" style="color:var(--text-color);font-weight:600;" data-move-bag="${p.id}">Add to Bag</button>
+                  <button type="button" class="text-action-btn" data-remove-wish="${p.id}">Remove</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        body.querySelectorAll("[data-move-bag]").forEach((b) => {
+          b.addEventListener("click", () => addToCart(b.dataset.moveBag));
+        });
+        body.querySelectorAll("[data-remove-wish]").forEach((b) => {
+          b.addEventListener("click", () => toggleWishlist(b.dataset.removeWish));
+        });
+      }
+
+      function renderAccountDrawer() {
+        document.getElementById("profile-name").value = state.profile.name || "";
+        document.getElementById("profile-email").value = state.profile.email || "";
+        document.getElementById("profile-size").value = state.profile.preferredSize || "M";
+        document.getElementById("profile-city").value = state.profile.city || "";
+
+        document.getElementById("mock-orders-list").innerHTML = MOCK_ORDERS.map((o) => `
+          <div class="order-card">
+            <div class="order-card-top">
+              <span>${o.id}</span>
+              <span>${formatINR(o.total)}</span>
+            </div>
+            <div style="color:var(--muted-color);font-size:0.78rem;">${o.date} · ${o.status}</div>
+            <div>${o.items}</div>
+          </div>
+        `).join("");
+      }
+
+      /* --------------------------------------------------------------------
+         10. OVERLAY MANAGEMENT (Drawers, PDP Modal, Info Modal, Search)
+         -------------------------------------------------------------------- */
+      const backdrop = document.getElementById("overlay-backdrop");
+      const allOverlays = [
+        document.getElementById("bag-drawer"),
+        document.getElementById("wishlist-drawer"),
+        document.getElementById("account-drawer"),
+        document.getElementById("product-modal"),
+        document.getElementById("info-modal"),
+        document.getElementById("search-overlay")
+      ];
+
+      function closeAllOverlays() {
+        backdrop.classList.remove("open");
+        allOverlays.forEach((el) => el.classList.remove("open"));
+        document.body.style.overflow = "";
+      }
+
+      function openOverlay(el) {
+        closeAllOverlays();
+        backdrop.classList.add("open");
+        el.classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function openProductModal(productId) {
+        const p = getProduct(productId);
+        if (!p) return;
+        const saved = state.wishlist.includes(p.id);
+        const discount = calcDiscount(p.price, p.originalPrice);
+        const colName = p.collection === "accessories" ? "Accessories" : getCollection(p.collection).name;
+        const content = document.getElementById("pdp-content");
+        const hasAltView = Boolean(p.altImage);
+
+        content.innerHTML = `
+          <div class="pdp-media">
+            <div class="pdp-stage" id="pdp-stage">
+              <div id="pdp-media-inner" style="width:100%;height:100%;">${renderProductMedia(p, false)}</div>
+              <div class="garment-sheen" id="pdp-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="pdp-view-bar">
+              <div class="pdp-view-pills">
+                ${hasAltView ? `
+                  <button type="button" class="pdp-view-btn active" id="pdp-mode-3d">3D Mannequin</button>
+                  <button type="button" class="pdp-view-btn" id="pdp-mode-flat">Studio Front</button>
+                ` : `<span class="pdp-view-btn active">Interactive Tilt</span>`}
+              </div>
+              <button type="button" class="pdp-view-pills pdp-view-btn" id="pdp-zoom-btn" style="color:#F6F3EC;">Zoom 1.3×</button>
+            </div>
+          </div>
+          <div class="pdp-content">
+            <span class="eyebrow">${escapeHtml(colName)} · ${escapeHtml(p.category)}</span>
+            <h3 class="pdp-title" id="pdp-title">${escapeHtml(p.name)}</h3>
+            <div class="pdp-prices">
+              <span class="price-now">${formatINR(p.price)}</span>
+              ${p.originalPrice ? `<span class="price-old">${formatINR(p.originalPrice)}</span>` : ""}
+              ${discount > 0 ? `<span style="font-size:0.82rem;color:var(--accent-color);font-weight:600;">Save ${discount}%</span>` : ""}
+            </div>
+            <p style="font-size:0.94rem;line-height:1.6;color:var(--muted-color);">${escapeHtml(p.description)}</p>
+            <div class="pdp-specs">
+              <div><span>Size Available</span><strong>${escapeHtml(p.size)} (1 of 1)</strong></div>
+              <div><span>Condition</span><strong>${escapeHtml(p.condition)}</strong></div>
+              <div><span>Style</span><strong>${escapeHtml(p.style)}</strong></div>
+              <div><span>Care</span><strong>${escapeHtml(p.careNote.split(".")[0])}</strong></div>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted-color);font-style:italic;">Condition note: ${escapeHtml(p.conditionNote)}</p>
+            <div class="pdp-actions">
+              <button type="button" class="primary-btn" id="pdp-add-btn">Add to Bag</button>
+              <button type="button" class="secondary-btn" id="pdp-wish-btn">${saved ? "Saved" : "Save"}</button>
+            </div>
+          </div>
+        `;
+
+        // Interactive 3D drag-to-tilt inside PDP modal
+        const pdpStage = document.getElementById("pdp-stage");
+        const pdpSheen = document.getElementById("pdp-sheen");
+        const pdpZoomBtn = document.getElementById("pdp-zoom-btn");
+        let pdpDragging = false;
+        let pdpStartX = 0;
+        let pdpStartY = 0;
+        let pdpRotX = 0;
+        let pdpRotY = 0;
+        let pdpZoomed = false;
+
+        const applyPdpTransform = () => {
+          pdpStage.style.transform = `rotateX(${pdpRotX}deg) rotateY(${pdpRotY}deg)`;
+          pdpSheen.style.setProperty("--sheen-x", `${50 + pdpRotY * 2}%`);
+          pdpSheen.style.setProperty("--sheen-y", `${42 - pdpRotX * 2}%`);
+        };
+
+        pdpStage.addEventListener("pointerdown", (e) => {
+          pdpDragging = true;
+          pdpStartX = e.clientX;
+          pdpStartY = e.clientY;
+          pdpStage.classList.add("dragging");
+          pdpStage.setPointerCapture(e.pointerId);
+        });
+        pdpStage.addEventListener("pointermove", (e) => {
+          if (!pdpDragging) return;
+          const dx = e.clientX - pdpStartX;
+          const dy = e.clientY - pdpStartY;
+          pdpStartX = e.clientX;
+          pdpStartY = e.clientY;
+          pdpRotY = Math.max(-22, Math.min(22, pdpRotY + dx * 0.25));
+          pdpRotX = Math.max(-16, Math.min(16, pdpRotX - dy * 0.2));
+          applyPdpTransform();
+        });
+        const stopPdpDrag = () => {
+          pdpDragging = false;
+          pdpStage.classList.remove("dragging");
+        };
+        pdpStage.addEventListener("pointerup", stopPdpDrag);
+        pdpStage.addEventListener("pointercancel", stopPdpDrag);
+
+        pdpZoomBtn.addEventListener("click", () => {
+          pdpZoomed = !pdpZoomed;
+          pdpStage.style.setProperty("--pdp-zoom", pdpZoomed ? "1.32" : "1");
+          pdpZoomBtn.textContent = pdpZoomed ? "Reset Zoom" : "Zoom 1.3×";
+        });
+
+        if (hasAltView) {
+          const btn3d = document.getElementById("pdp-mode-3d");
+          const btnFlat = document.getElementById("pdp-mode-flat");
+          const inner = document.getElementById("pdp-media-inner");
+          btn3d.addEventListener("click", () => {
+            btn3d.classList.add("active");
+            btnFlat.classList.remove("active");
+            inner.innerHTML = `<img src="${p.image}" alt="${escapeHtml(p.name)} 3D mannequin view" referrerpolicy="no-referrer" />`;
+            pdpRotX = 0; pdpRotY = 0; applyPdpTransform();
+          });
+          btnFlat.addEventListener("click", () => {
+            btnFlat.classList.add("active");
+            btn3d.classList.remove("active");
+            inner.innerHTML = `<img src="${p.altImage}" alt="${escapeHtml(p.name)} studio front view" referrerpolicy="no-referrer" />`;
+            pdpRotX = 0; pdpRotY = 0; applyPdpTransform();
+          });
+        }
+
+        document.getElementById("pdp-add-btn").addEventListener("click", () => {
+          addToCart(p.id);
+        });
+        document.getElementById("pdp-wish-btn").addEventListener("click", (e) => {
+          toggleWishlist(p.id);
+          e.target.textContent = state.wishlist.includes(p.id) ? "Saved" : "Save";
+        });
+
+        openOverlay(document.getElementById("product-modal"));
+      }
+
+      function openInfoModal(key) {
+        const info = INFO_PAGES[key];
+        if (!info) return;
+        document.getElementById("info-modal-title").textContent = info.title;
+        document.getElementById("info-modal-body").innerHTML = info.html;
+        openOverlay(document.getElementById("info-modal"));
+      }
+
+      function renderSearchResults(query) {
+        const q = query.trim().toLowerCase();
+        const container = document.getElementById("search-results-grid");
+        const matches = !q
+          ? PRODUCTS.slice(0, 6)
+          : PRODUCTS.filter((p) =>
+              p.name.toLowerCase().includes(q) ||
+              p.category.toLowerCase().includes(q) ||
+              p.collection.toLowerCase().includes(q) ||
+              p.style.toLowerCase().includes(q)
+            );
+
+        if (!matches.length) {
+          container.innerHTML = `<p style="color:var(--muted-color);font-size:0.9rem;">No pieces found for "${escapeHtml(query)}".</p>`;
+          return;
+        }
+
+        container.innerHTML = matches.map((p) => `
+          <button type="button" class="search-result-card" data-search-inspect="${p.id}">
+            <div class="search-result-thumb">${renderProductMedia(p, false)}</div>
+            <div>
+              <div style="font-family:var(--font-heading);font-size:0.95rem;font-weight:600;color:var(--text-color);">${escapeHtml(p.name)}</div>
+              <div style="font-size:0.78rem;color:var(--muted-color);">${escapeHtml(p.category)} · ${formatINR(p.price)}</div>
+            </div>
+          </button>
+        `).join("");
+
+        container.querySelectorAll("[data-search-inspect]").forEach((btn) => {
+          btn.addEventListener("click", () => openProductModal(btn.dataset.searchInspect));
+        });
+      }
+
+      function syncFilterTabs() {
+        document.querySelectorAll("#collection-filter-tabs .filter-tab").forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.filter === state.filterCollection);
+        });
+      }
+
+      function applyCollectionFilter(colId) {
+        state.filterCollection = colId;
+        syncFilterTabs();
+        renderProducts();
+      }
+
+      /* --------------------------------------------------------------------
+         11. CURSOR PARALLAX, 3D TILT & FLOATING DUST PARTICLES
+         -------------------------------------------------------------------- */
+      let rafId = null;
+      let isTabHidden = false;
+
+      /* Interactive 3D Stage State (shared with button controls) */
+      const stage3D = {
+        autoOrbit: true,
+        zoomed: false,
+        dragging: false,
+        dragMoved: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        userYaw: 0,
+        userPitch: 0,
+        targetYaw: 0,
+        targetPitch: 0
+      };
+
+      function resetStage3D() {
+        stage3D.targetYaw = 0;
+        stage3D.targetPitch = 0;
+        stage3D.zoomed = false;
+        const card = document.getElementById("garment-card-3d");
+        const zoomBtn = document.getElementById("btn-stage-zoom");
+        card.style.setProperty("--stage-zoom", "1");
+        zoomBtn.classList.remove("active");
+        zoomBtn.setAttribute("aria-pressed", "false");
+        zoomBtn.textContent = "Zoom";
+      }
+
+      function initParallax() {
+        if (prefersReducedMotion) return;
+
+        const hero = document.getElementById("home");
+        const floatShell = document.getElementById("garment-float-shell");
+        const card3d = document.getElementById("garment-card-3d");
+        const bgWord = document.getElementById("hero-bg-word");
+        const sheen = document.getElementById("garment-sheen");
+        const shadow = document.getElementById("garment-shadow");
+        const angleReadout = document.getElementById("stage-angle-readout");
+        const accs = Array.from(document.querySelectorAll(".float-accessory"));
+
+        const target = { x: 0, y: 0 };
+        const current = { x: 0, y: 0 };
+        let clock = 0;
+
+        if (isFinePointer) {
+          hero.addEventListener("pointermove", (e) => {
+            if (stage3D.dragging) return;
+            const r = hero.getBoundingClientRect();
+            target.x = ((e.clientX - r.left) / r.width - 0.5) * 2;
+            target.y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          });
+
+          hero.addEventListener("pointerleave", () => {
+            target.x = 0;
+            target.y = 0;
+          });
+        }
+
+        // Drag-to-rotate 3D turntable interaction on central garment
+        card3d.addEventListener("pointerdown", (e) => {
+          stage3D.dragging = true;
+          stage3D.dragMoved = false;
+          stage3D.dragStartX = e.clientX;
+          stage3D.dragStartY = e.clientY;
+          card3d.classList.add("dragging");
+          card3d.setPointerCapture(e.pointerId);
+        });
+
+        card3d.addEventListener("pointermove", (e) => {
+          if (!stage3D.dragging) return;
+          const dx = e.clientX - stage3D.dragStartX;
+          const dy = e.clientY - stage3D.dragStartY;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) stage3D.dragMoved = true;
+          stage3D.dragStartX = e.clientX;
+          stage3D.dragStartY = e.clientY;
+          stage3D.targetYaw = Math.max(-28, Math.min(28, stage3D.targetYaw + dx * 0.28));
+          stage3D.targetPitch = Math.max(-18, Math.min(18, stage3D.targetPitch - dy * 0.22));
+        });
+
+        const endDrag = () => {
+          stage3D.dragging = false;
+          card3d.classList.remove("dragging");
+        };
+        card3d.addEventListener("pointerup", endDrag);
+        card3d.addEventListener("pointercancel", endDrag);
+
+        function tick() {
+          if (!isTabHidden) {
+            clock += 0.018;
+            current.x += (target.x - current.x) * 0.055;
+            current.y += (target.y - current.y) * 0.055;
+
+            const orbitYaw = stage3D.autoOrbit && !stage3D.dragging ? Math.sin(clock * 0.62) * 8.5 : 0;
+            const orbitPitch = stage3D.autoOrbit && !stage3D.dragging ? Math.cos(clock * 0.45) * 2.5 : 0;
+
+            stage3D.userYaw += (stage3D.targetYaw - stage3D.userYaw) * 0.1;
+            stage3D.userPitch += (stage3D.targetPitch - stage3D.userPitch) * 0.1;
+
+            const bobY = Math.sin(clock) * 8;
+            const rotY = stage3D.userYaw + orbitYaw + (isFinePointer ? current.x * 7 : 0);
+            const rotX = stage3D.userPitch + orbitPitch + (isFinePointer ? -current.y * 5 : 0);
+
+            floatShell.style.transform = `translate3d(${current.x * 8}px, ${bobY + current.y * 7}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+            shadow.style.transform = `translate3d(${current.x * 12 + rotY * 0.6}px, 0, 0) scale(${1 - bobY * 0.008})`;
+            shadow.style.opacity = String(0.86 - bobY * 0.018);
+
+            if (angleReadout) {
+              const displayDeg = Math.round(rotY);
+              angleReadout.textContent = `${displayDeg > 0 ? "+" : ""}${displayDeg}°`;
+            }
+
+            if (!state.isTransitioning && isFinePointer) {
+              bgWord.style.transform = `translate3d(${-current.x * 26 - rotY * 0.8}px, ${-current.y * 14}px, 0)`;
+            }
+
+            sheen.style.setProperty("--sheen-x", `${50 + rotY * 1.4 + current.x * 20}%`);
+            sheen.style.setProperty("--sheen-y", `${42 - rotX * 1.5 + current.y * 20}%`);
+
+            if (!state.isTransitioning && isFinePointer) {
+              accs.forEach((el, idx) => {
+                const depth = Number(el.dataset.depth || 16);
+                const drift = Math.sin(clock * (0.85 + idx * 0.14) + idx * 1.4) * 7;
+                el.style.transform = `translate3d(${current.x * depth}px, ${current.y * (depth * 0.65) + drift}px, 0)`;
+              });
+            }
+          }
+          rafId = requestAnimationFrame(tick);
+        }
+
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function initDustCanvas() {
+        if (prefersReducedMotion) return;
+        const canvas = document.getElementById("dust-canvas");
+        const ctx = canvas.getContext("2d");
+        let w = 0;
+        let h = 0;
+        let dustRaf = null;
+        const count = window.innerWidth < 720 ? 18 : 34;
+
+        function resize() {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          w = canvas.width = Math.max(1, Math.floor(rect.width));
+          h = canvas.height = Math.max(1, Math.floor(rect.height));
+        }
+
+        resize();
+        window.addEventListener("resize", resize);
+
+        const particles = Array.from({ length: count }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.9 + Math.random() * 1.9,
+          vy: -0.18 - Math.random() * 0.28,
+          vx: (Math.random() - 0.5) * 0.22,
+          alpha: 0.12 + Math.random() * 0.26,
+          isThread: i % 6 === 0,
+          angle: Math.random() * Math.PI
+        }));
+
+        function draw() {
+          if (!isTabHidden) {
+            ctx.clearRect(0, 0, w, h);
+            const ink = state.activeCollection === "streetwear" ? "242, 239, 231" : "58, 52, 44";
+            particles.forEach((p) => {
+              p.y += p.vy;
+              p.x += p.vx;
+              if (p.y < -12) {
+                p.y = h + 10;
+                p.x = Math.random() * w;
+              }
+              if (p.x < -12) p.x = w + 10;
+              if (p.x > w + 12) p.x = -10;
+
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              if (p.isThread) {
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.strokeStyle = `rgb(${ink})`;
+                ctx.lineWidth = 0.85;
+                ctx.beginPath();
+                ctx.moveTo(-4, 0);
+                ctx.lineTo(4, 0);
+                ctx.stroke();
+              } else {
+                ctx.fillStyle = `rgb(${ink})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            });
+          }
+          dustRaf = requestAnimationFrame(draw);
+        }
+
+        dustRaf = requestAnimationFrame(draw);
+        document.addEventListener("visibilitychange", () => {
+          isTabHidden = document.hidden;
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         12. WIRE ALL EVENT HANDLERS
+         -------------------------------------------------------------------- */
+      function bindEvents() {
+        // Header scroll state
+        const header = document.getElementById("site-header");
+        window.addEventListener("scroll", () => {
+          header.classList.toggle("scrolled", window.scrollY > 28);
+        }, { passive: true });
+
+        // Active nav highlight on scroll
+        const sections = ["home", "collections", "explore", "new-arrivals", "about"]
+          .map((id) => document.getElementById(id))
+          .filter(Boolean);
+        const navLinks = document.querySelectorAll(".desktop-nav .nav-link");
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              navLinks.forEach((a) => {
+                a.classList.toggle("active", a.getAttribute("href") === `#${entry.target.id}`);
+              });
+            }
+          });
+        }, { rootMargin: "-40% 0px -45% 0px" });
+        sections.forEach((s) => observer.observe(s));
+
+        // Mobile menu toggle
+        const mobileBtn = document.getElementById("mobile-menu-btn");
+        const mobileDrawer = document.getElementById("mobile-nav-drawer");
+        mobileBtn.addEventListener("click", () => {
+          const open = mobileDrawer.classList.toggle("open");
+          mobileBtn.setAttribute("aria-expanded", String(open));
+        });
+        mobileDrawer.querySelectorAll("a").forEach((a) => {
+          a.addEventListener("click", () => {
+            mobileDrawer.classList.remove("open");
+            mobileBtn.setAttribute("aria-expanded", "false");
+          });
+        });
+
+        // Hero CTAs & direct garment inspect (skip click if user dragged to rotate)
+        document.getElementById("hero-cta-btn").addEventListener("click", () => {
+          applyCollectionFilter(state.activeCollection);
+          document.getElementById("explore").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+        });
+        const inspectHero = () => openProductModal(getCollection(state.activeCollection).heroProductId);
+        document.getElementById("garment-card-3d").addEventListener("click", () => {
+          if (stage3D.dragMoved) {
+            stage3D.dragMoved = false;
+            return;
+          }
+          inspectHero();
+        });
+        document.getElementById("garment-card-3d").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            inspectHero();
+          }
+        });
+        document.getElementById("hero-inspect-btn").addEventListener("click", inspectHero);
+
+        // 3D Stage Toolbar controls
+        const autoOrbitBtn = document.getElementById("btn-auto-orbit");
+        const stageZoomBtn = document.getElementById("btn-stage-zoom");
+        const stageResetBtn = document.getElementById("btn-stage-reset");
+        autoOrbitBtn.addEventListener("click", () => {
+          stage3D.autoOrbit = !stage3D.autoOrbit;
+          autoOrbitBtn.classList.toggle("active", stage3D.autoOrbit);
+          autoOrbitBtn.setAttribute("aria-pressed", String(stage3D.autoOrbit));
+        });
+        stageZoomBtn.addEventListener("click", () => {
+          stage3D.zoomed = !stage3D.zoomed;
+          document.getElementById("garment-card-3d").style.setProperty("--stage-zoom", stage3D.zoomed ? "1.28" : "1");
+          stageZoomBtn.classList.toggle("active", stage3D.zoomed);
+          stageZoomBtn.setAttribute("aria-pressed", String(stage3D.zoomed));
+          stageZoomBtn.textContent = stage3D.zoomed ? "1× Fit" : "Zoom";
+        });
+        stageResetBtn.addEventListener("click", () => {
+          resetStage3D();
+          stage3D.autoOrbit = true;
+          autoOrbitBtn.classList.add("active");
+          autoOrbitBtn.setAttribute("aria-pressed", "true");
+        });
+
+        // Header triggers
+        document.getElementById("open-search-btn").addEventListener("click", () => {
+          renderSearchResults(document.getElementById("search-input").value);
+          openOverlay(document.getElementById("search-overlay"));
+          setTimeout(() => document.getElementById("search-input").focus(), 120);
+        });
+        document.getElementById("close-search-btn").addEventListener("click", closeAllOverlays);
+        document.getElementById("search-input").addEventListener("input", (e) => renderSearchResults(e.target.value));
+
+        document.getElementById("open-bag-btn").addEventListener("click", () => {
+          renderBagDrawer();
+          openOverlay(document.getElementById("bag-drawer"));
+        });
+        document.getElementById("open-wishlist-btn").addEventListener("click", () => {
+          renderWishlistDrawer();
+          openOverlay(document.getElementById("wishlist-drawer"));
+        });
+        document.getElementById("open-account-btn").addEventListener("click", () => {
+          renderAccountDrawer();
+          openOverlay(document.getElementById("account-drawer"));
+        });
+
+        document.getElementById("clear-bag-btn").addEventListener("click", () => {
+          if (!state.cart.length) return;
+          state.cart = [];
+          writeStorage(STORAGE_KEYS.cart, state.cart);
+          updateBadges();
+          renderBagDrawer();
+          showToast("Shopping bag cleared");
+        });
+
+        // Account save form
+        document.getElementById("account-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          state.profile = {
+            name: document.getElementById("profile-name").value.trim(),
+            email: document.getElementById("profile-email").value.trim(),
+            preferredSize: document.getElementById("profile-size").value,
+            city: document.getElementById("profile-city").value.trim()
+          };
+          writeStorage(STORAGE_KEYS.profile, state.profile);
+          showToast("Profile preferences saved locally");
+        });
+
+        // Overlay closing
+        backdrop.addEventListener("click", closeAllOverlays);
+        document.querySelectorAll("[data-close-overlays]").forEach((btn) => btn.addEventListener("click", closeAllOverlays));
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeAllOverlays();
+        });
+
+        // Collection filter tabs & category select
+        document.querySelectorAll("#collection-filter-tabs .filter-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            state.filterCollection = tab.dataset.filter;
+            syncFilterTabs();
+            renderProducts();
+          });
+        });
+        document.getElementById("category-select").addEventListener("change", (e) => {
+          state.filterCategory = e.target.value;
+          renderProducts();
+        });
+
+        // Archive horizontal carousel controls
+        const archiveTrack = document.getElementById("archive-track");
+        document.getElementById("archive-prev").addEventListener("click", () => {
+          archiveTrack.scrollBy({ left: -340, behavior: prefersReducedMotion ? "auto" : "smooth" });
+        });
+        document.getElementById("archive-next").addEventListener("click", () => {
+          archiveTrack.scrollBy({ left: 340, behavior: prefersReducedMotion ? "auto" : "smooth" });
+        });
+
+        // Footer filter links & info modals
+        document.querySelectorAll("[data-footer-filter]").forEach((link) => {
+          link.addEventListener("click", () => {
+            applyCollectionFilter(link.dataset.footerFilter);
+          });
+        });
+        document.querySelectorAll("[data-info-modal]").forEach((btn) => {
+          btn.addEventListener("click", () => openInfoModal(btn.dataset.infoModal));
+        });
+
+        // Newsletter validation
+        const nlForm = document.getElementById("newsletter-form");
+        const nlInput = document.getElementById("newsletter-email");
+        const nlFeedback = document.getElementById("newsletter-feedback");
+        const savedEmail = readStorage(STORAGE_KEYS.newsletter, null);
+        if (savedEmail) {
+          nlFeedback.className = "newsletter-feedback success";
+          nlFeedback.textContent = `Subscribed locally as ${savedEmail}.`;
+        }
+        nlForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const email = nlInput.value.trim();
+          const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+          if (!valid) {
+            nlFeedback.className = "newsletter-feedback error";
+            nlFeedback.textContent = "Please enter a valid email address.";
+            nlInput.focus();
+            return;
+          }
+          writeStorage(STORAGE_KEYS.newsletter, email);
+          nlFeedback.className = "newsletter-feedback success";
+          nlFeedback.textContent = `You're on the list — welcome to RE:WORN (${email}).`;
+          nlInput.value = "";
+          showToast("Subscribed to weekly archive drops");
+        });
+      }
+
+      /* --------------------------------------------------------------------
+         13. INITIALIZATION & GSAP ENTRANCE / SCROLL REVEALS
+         -------------------------------------------------------------------- */
+      function initAnimations() {
+        if (!window.gsap || prefersReducedMotion) return;
+        if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+
+        // Hero entrance choreography
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from(".hero-background-title", { opacity: 0, scale: 1.08, duration: 0.9 }, 0)
+          .from(".garment-card-3d", { opacity: 0, y: 28, scale: 0.94, duration: 0.85 }, 0.1)
+          .from(".hero-left > *", { opacity: 0, y: 18, duration: 0.65, stagger: 0.08 }, 0.18)
+          .from(".float-accessory", { opacity: 0, scale: 0.75, duration: 0.6, stagger: 0.07 }, 0.28)
+          .from(".collection-card", { opacity: 0, x: 18, duration: 0.55, stagger: 0.06 }, 0.25);
+
+        // Scroll-triggered section reveals
+        if (window.ScrollTrigger) {
+          gsap.utils.toArray(".reveal").forEach((el) => {
+            gsap.from(el, {
+              opacity: 0,
+              y: 26,
+              duration: 0.72,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 86%",
+                once: true
+              }
+            });
+          });
+        }
+      }
+
+      function init() {
+        const initialCol = getCollection(state.activeCollection);
+        applyThemeVarsImmediate(initialCol.theme);
+        setHeroAccessories(initialCol);
+        renderHeroCarousel();
+        updateHeroCopy(initialCol);
+        renderFeaturedCollections();
+        renderProducts();
+        renderArchiveCarousel();
+        updateBadges();
+        bindEvents();
+        initParallax();
+        initDustCanvas();
+
+        // Wait cleanly for deferred GSAP script before running entrance
+        if (window.gsap) {
+          initAnimations();
+        } else {
+          window.addEventListener("load", initAnimations, { once: true });
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
